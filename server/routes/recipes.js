@@ -6,6 +6,8 @@ const { notifyChange } = require('../utils/realtime');
 const { getRecipe, spoonacularError } = require('../utils/spoonacular');
 const { candidateRecipes, LimitError } = require('../utils/recipeSearch');
 const { rankRecipes, cookRecipe } = require('../utils/matching');
+const { pickSponsored, count } = require('../utils/promo');
+const { PARTNERS } = require('../config/promo');
 
 const router = express.Router();
 router.use(authMiddleware, loadScope);
@@ -34,7 +36,9 @@ router.get('/', async (req, res) => {
     }
 
     const { recipes, fromCache, partial } = await candidateRecipes(req.user, items);
-    res.json({ recipes: rankRecipes(recipes, items), fromCache, partial });
+    const sponsored = pickSponsored(req.user, items);
+    if (sponsored) count('sponsored', sponsored.id, 'views');
+    res.json({ recipes: rankRecipes(recipes, items), sponsored, fromCache, partial });
   } catch (err) {
     sendError(res, err);
   }
@@ -55,6 +59,8 @@ router.get('/:id/info', async (req, res) => {
       summary: recipe.summary,
       ingredients: recipe.ingredients.map((i) => i.original),
       instructions: recipe.instructions,
+      sponsor: recipe.sponsor ?? null,
+      partners: PARTNERS.map(({ id, name }) => ({ id, name })),
     });
   } catch (err) {
     sendError(res, err);

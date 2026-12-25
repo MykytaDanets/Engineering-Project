@@ -37,7 +37,7 @@ function SyncStatus({ online, pending, syncing, syncError, syncedAt, onRetry }) 
     );
   }
   return (
-    <p className="text-xs text-gray-600">
+    <p className="text-xs text-gray-500">
       {syncing || pending ? `Syncing${pending ? ` ${plural(pending, 'change')}` : ''}…` : `Saved on this device · synced ${timeOf(syncedAt)}`}
     </p>
   );
@@ -67,7 +67,7 @@ function AddItemForm({ onAdd }) {
         value={form.name}
         onChange={(e) => setForm({ ...form, name: e.target.value })}
         placeholder="Add an item, e.g. Toilet paper"
-        className={`${inputBase} min-w-0 flex-1`}
+        className={`${inputBase} w-full min-w-0 sm:w-auto sm:flex-1`}
       />
       <input
         type="number"
@@ -185,17 +185,17 @@ function ShoppingBoard() {
                       type="checkbox"
                       checked={item.checked}
                       onChange={() => run({ type: 'check', id: item._id, checked: !item.checked })}
-                      className="h-5 w-5 shrink-0 accent-green-700 [color-scheme:dark]"
+                      className="h-5 w-5 shrink-0 accent-green-700"
                       aria-label={`Bought ${item.name}`}
                     />
                     <div className={`min-w-0 flex-1 ${item.checked ? 'opacity-40 line-through' : ''}`}>
                       <span className="text-sm font-medium text-gray-100">{capitalize(item.name)}</span>
                       <span className="ml-2 text-sm text-gray-500">{formatQuantity(item.quantity, item.unit)}</span>
                       {(item.recipes.length > 0 || item.note) && (
-                        <p className="truncate text-xs text-gray-600">{[item.note, item.recipes.join(', ')].filter(Boolean).join(' · ')}</p>
+                        <p className="truncate text-xs text-gray-500">{[item.note, item.recipes.join(', ')].filter(Boolean).join(' · ')}</p>
                       )}
                     </div>
-                    <button onClick={() => run({ type: 'remove', id: item._id })}className="text-xs text-gray-500 hover:text-red-400" aria-label={`Remove ${item.name}`}>✕</button>
+                    <button onClick={() => run({ type: 'remove', id: item._id })} className="-mr-2 p-2 text-xs text-gray-500 hover:text-red-400" aria-label={`Remove ${item.name}`}>✕</button>
                   </div>
                 ))}
               </div>
@@ -228,7 +228,7 @@ export default function Shopping() {
   return (
     <div className="min-h-screen bg-gray-950">
       <NavBar />
-      <main className="mx-auto max-w-2xl px-6 py-6 flex flex-col gap-6">
+      <main className="mx-auto max-w-2xl px-4 pt-6 pb-28 sm:px-6 sm:pb-6 flex flex-col gap-6">
         <div>
           <h1 className="text-xl font-bold text-gray-100">Shopping list</h1>
           <p className="text-sm text-gray-500 mt-1">Everything your meal plan needs, minus what is already in your pantry.</p>

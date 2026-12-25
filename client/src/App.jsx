@@ -3,6 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './queryClient';
 import SyncManager from './components/SyncManager';
 import RealtimeManager from './components/RealtimeManager';
+import Settings from './pages/Settings';
 import Household from './pages/Household';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/Login';
@@ -65,6 +66,10 @@ export default function App() {
             <Route
               path="/household"
               element={<ProtectedRoute><Household /></ProtectedRoute>}
+            />
+            <Route
+              path="/settings"
+              element={<ProtectedRoute><Settings /></ProtectedRoute>}
             />
             <Route
               path="/pricing"

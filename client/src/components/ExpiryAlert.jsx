@@ -40,7 +40,7 @@ export default function ExpiryAlert({ items, readOnly = false }) {
               <button
                 onClick={() => remove.mutate()}
                 disabled={remove.isPending}
-                className="rounded-lg bg-red-900 px-3 py-1.5 text-xs font-semibold text-red-100 hover:bg-red-800 disabled:opacity-50 transition"
+                className="rounded-lg bg-red-800 px-3 py-1.5 text-xs font-semibold text-red-100 hover:bg-red-700 disabled:opacity-50 transition"
               >
                 {remove.isPending ? 'Removing…' : 'Yes, remove'}
               </button>

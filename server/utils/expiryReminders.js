@@ -38,7 +38,7 @@ function buildEmail(user, due) {
     '',
     `Find recipes that use them: ${clientUrl}/recipes`,
     '',
-    `You can turn these emails off on the Household page: ${clientUrl}/household`,
+    `You can turn these emails off on the Settings page: ${clientUrl}/settings`,
   ].join('\n');
 
   const html = `
@@ -46,7 +46,7 @@ function buildEmail(user, due) {
     <p>These items in your pantry expire soon:</p>
     <ul>${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>
     <p><a href="${clientUrl}/recipes">Find recipes that use them</a></p>
-    <p style="color:#6b7280;font-size:12px">You can turn these emails off on the <a href="${clientUrl}/household">Household page</a>.</p>`;
+    <p style="color:#6b7280;font-size:12px">You can turn these emails off on the <a href="${clientUrl}/settings">Settings page</a>.</p>`;
 
   return { subject, text, html };
 }

@@ -105,7 +105,7 @@ export default function ScanReceipt() {
     <div className="min-h-screen bg-gray-950">
       <NavBar />
 
-      <main className="mx-auto max-w-2xl px-6 py-6 flex flex-col gap-6">
+      <main className="mx-auto max-w-2xl px-4 pt-6 pb-28 sm:px-6 sm:pb-6 flex flex-col gap-6">
         <div>
           <h1 className="text-xl font-bold text-gray-100">Scan a receipt</h1>
           <p className="text-sm text-gray-500 mt-1">
@@ -149,7 +149,7 @@ export default function ScanReceipt() {
             {scan.isError && (
               <p className="text-sm text-red-400">{errorText(scan.error, 'Could not read the receipt.')}</p>
             )}
-            <p className="text-xs text-gray-600">The photo is only used to read the receipt and is deleted straight away.</p>
+            <p className="text-xs text-gray-500">The photo is only used to read the receipt and is deleted straight away.</p>
           </div>
         )}
 

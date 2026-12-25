@@ -23,7 +23,7 @@ export default function DayRow({ day, date, isToday, entries, onServings, onRemo
           ))}
         </div>
       ) : (
-        <p className="px-1 py-2 text-xs text-gray-600">Drag a recipe here</p>
+        <p className="px-1 py-2 text-xs text-gray-500">Drag a recipe here</p>
       )}
     </section>
   );

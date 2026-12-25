@@ -3,12 +3,22 @@ import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import NavBar from '../components/NavBar';
 import RecipeCard from '../components/RecipeCard';
+import AdSlot from '../components/AdSlot';
 import RecipeModal from '../components/RecipeModal';
 import { getRecipes } from '../api/recipes';
+import { usePlan } from '../hooks/usePlan';
 import { ONE_HOUR } from '../constants';
 
+const SPONSORED_POSITION = 2;
+
+function withSponsored(recipes, sponsored) {
+  if (!sponsored) return recipes;
+  return [...recipes.slice(0, SPONSORED_POSITION), sponsored, ...recipes.slice(SPONSORED_POSITION)];
+}
+
 export default function Recipes() {
-  const [selectedId, setSelectedId] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const { data: plan } = usePlan();
   const qc = useQueryClient();
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
@@ -27,7 +37,7 @@ export default function Recipes() {
     <div className="min-h-screen bg-gray-950">
       <NavBar />
 
-      <main className="mx-auto max-w-2xl px-6 py-6 flex flex-col gap-6">
+      <main className="mx-auto max-w-2xl px-4 pt-6 pb-28 sm:px-6 sm:pb-6 flex flex-col gap-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-gray-100">Recipe Suggestions</h1>
@@ -86,21 +96,24 @@ export default function Recipes() {
 
         {recipes.length > 0 && (
           <div className="flex flex-col gap-3">
-            {recipes.map((recipe) => (
+            {withSponsored(recipes, plan?.plan === 'free' ? data.sponsored : null).map((recipe) => (
               <RecipeCard
                 key={recipe.id}
                 recipe={recipe}
-                onSelect={setSelectedId}
+                onSelect={setSelected}
               />
             ))}
           </div>
         )}
+
+        <AdSlot />
       </main>
 
-      {selectedId && (
+      {selected && (
         <RecipeModal
-          recipeId={selectedId}
-          onClose={() => setSelectedId(null)}
+          recipeId={selected.id}
+          missing={selected.missing}
+          onClose={() => setSelected(null)}
         />
       )}
     </div>

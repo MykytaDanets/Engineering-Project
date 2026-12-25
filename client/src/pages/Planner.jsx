@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { DndContext, DragOverlay, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { DndContext, DragOverlay, MouseSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
 import NavBar from '../components/NavBar';
 import PremiumGate from '../components/PremiumGate';
 import DayRow from '../components/DayRow';
@@ -44,7 +44,7 @@ function PlannerBoard() {
   const planKey = ['planner', week];
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } })
   );
 
@@ -112,7 +112,7 @@ function PlannerBoard() {
               {suggestions.data.recipes.map((r) => <SuggestionCard key={r.id} recipe={r} />)}
             </div>
           )}
-          <p className="px-1 text-xs text-gray-600">Drag a recipe onto a day. On a phone, hold it for a moment first.</p>
+          <p className="px-1 text-xs text-gray-500">Drag a recipe onto a day. On a phone, hold it for a moment first.</p>
         </section>
 
         <WeekNav week={week} onChange={setWeek} />
@@ -171,7 +171,7 @@ export default function Planner() {
   return (
     <div className="min-h-screen bg-gray-950">
       <NavBar />
-      <main className="mx-auto max-w-2xl px-6 py-6 flex flex-col gap-6">
+      <main className="mx-auto max-w-2xl px-4 pt-6 pb-28 sm:px-6 sm:pb-6 flex flex-col gap-6">
         <div>
           <h1 className="text-xl font-bold text-gray-100">Meal planner</h1>
           <p className="text-sm text-gray-500 mt-1">Plan your week, then turn it into a shopping list.</p>

@@ -1,5 +1,6 @@
 const axios = require('axios');
 const cache = require('./cache');
+const { SPONSORED_RECIPES } = require('../config/promo');
 
 const BASE_URL = 'https://api.spoonacular.com';
 const SEARCH_RESULTS = 12;
@@ -55,9 +56,11 @@ async function searchRecipes(ingredientNames, { diet = '', intolerances = [] } =
   return recipes;
 }
 
+const knownRecipe = (id) => SPONSORED_RECIPES.find((r) => r.id === id) ?? cache.get(`recipe:${id}`);
+
 async function getRecipes(ids) {
   const unique = [...new Set(ids.map(Number))];
-  const found = new Map(unique.map((id) => [id, cache.get(`recipe:${id}`)]).filter(([, r]) => r));
+  const found = new Map(unique.map((id) => [id, knownRecipe(id)]).filter(([, r]) => r));
   const missing = unique.filter((id) => !found.has(id));
 
   if (missing.length) {

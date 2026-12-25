@@ -4,8 +4,60 @@
   box-sizing: border-box;
 }
 
+:root {
+  color-scheme: dark;
+}
+
+/* The UI is written in dark shades, the light theme swaps the shades themselves */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --color-gray-950: #f6f7f9;
+  --color-gray-900: #ffffff;
+  --color-gray-800: #e5e7eb;
+  --color-gray-700: #d1d5db;
+  --color-gray-600: #9ca3af;
+  --color-gray-500: #667080;
+  --color-gray-400: #4b5563;
+  --color-gray-300: #374151;
+  --color-gray-200: #1f2937;
+  --color-gray-100: #111827;
+
+  --color-green-900: #bbf7d0;
+  --color-green-600: #15803d;
+  --color-green-500: #166534;
+
+  --color-yellow-950: #fef9c3;
+  --color-yellow-900: #fde68a;
+  --color-yellow-800: #eab308;
+  --color-yellow-600: #854d0e;
+  --color-yellow-500: #854d0e;
+
+  --color-red-950: #fee2e2;
+  --color-red-900: #fca5a5;
+  --color-red-500: #b91c1c;
+  --color-red-400: #b91c1c;
+
+  input, select, textarea {
+    background-color: #ffffff;
+  }
+
+  .bg-yellow-500\/10 {
+    background-color: #fef9c3;
+    border-color: #fde68a;
+  }
+}
+
 body {
   margin: 0;
+  background: var(--color-gray-950);
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+/* iOS zooms in on focused fields with text smaller than 16px */
+@media (max-width: 639px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
 }

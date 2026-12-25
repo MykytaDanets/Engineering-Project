@@ -11,7 +11,7 @@ const FEATURES = [
   ['Automatic shopping list', '–', '✓'],
   ['In-store shopping mode (works offline)', '–', '✓'],
   ['Shared household pantry & list', '–', 'Up to 6 members, live sync'],
-  ['Advertising', 'Consent-based ads', 'No ads'],
+  ['Advertising', 'With ads', 'No ads'],
 ];
 
 const formatDate = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -35,7 +35,7 @@ export default function Pricing() {
     <div className="min-h-screen bg-gray-950">
       <NavBar />
 
-      <main className="mx-auto max-w-2xl px-6 py-6 flex flex-col gap-6">
+      <main className="mx-auto max-w-2xl px-4 pt-6 pb-28 sm:px-6 sm:pb-6 flex flex-col gap-6">
         <div>
           <h1 className="text-xl font-bold text-gray-100">Plans</h1>
           <p className="text-sm text-gray-500 mt-1">Premium unlocks planning, shopping lists and households.</p>
@@ -146,7 +146,7 @@ export default function Pricing() {
             </div>
             {checkout.isError && <p className="text-xs text-red-400">{errorText(checkout)}</p>}
             {portal.isError && <p className="text-xs text-red-400">{errorText(portal)}</p>}
-            <p className="text-xs text-gray-600">Payments run in Stripe test mode – no real money is taken.</p>
+            <p className="text-xs text-gray-500">Payments run in Stripe test mode – no real money is taken.</p>
           </div>
         )}
       </main>

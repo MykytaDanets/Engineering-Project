@@ -88,13 +88,13 @@ export default function ItemForm({ initial, onSubmit, onCancel, loading }) {
         </div>
 
         <div className="col-span-2 flex flex-col gap-1">
-          <label className="text-xs font-medium text-gray-400">Expiry date <span className="text-gray-600">(optional)</span></label>
+          <label className="text-xs font-medium text-gray-400">Expiry date <span className="text-gray-500">(optional)</span></label>
           <input
             name="expiryDate"
             type="date"
             value={form.expiryDate}
             onChange={handleChange}
-            className={`${inputBase} border-gray-700 [color-scheme:dark]`}
+            className={`${inputBase} border-gray-700`}
           />
         </div>
       </div>

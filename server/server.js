@@ -14,6 +14,7 @@ const plannerRoutes = require('./routes/planner');
 const shoppingRoutes = require('./routes/shopping');
 const householdRoutes = require('./routes/household');
 const jobsRoutes = require('./routes/jobs');
+const promoRoutes = require('./routes/promo');
 const { initRealtime } = require('./utils/realtime');
 
 const app = express();
@@ -35,6 +36,7 @@ app.use('/api/planner', plannerRoutes);
 app.use('/api/shopping', shoppingRoutes);
 app.use('/api/household', householdRoutes);
 app.use('/api/jobs', jobsRoutes);
+app.use('/api/promo', promoRoutes);
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 

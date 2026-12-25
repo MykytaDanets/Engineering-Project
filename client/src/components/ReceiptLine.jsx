@@ -17,7 +17,7 @@ export default function ReceiptLine({ line, onChange }) {
           type="checkbox"
           checked={line.add}
           onChange={set('add')}
-          className="h-4 w-4 accent-green-700 [color-scheme:dark]"
+          className="h-4 w-4 accent-green-700"
           aria-label={`Add ${line.name} to pantry`}
         />
         <span className="flex-1 truncate font-mono text-xs text-gray-500">{line.text}</span>
@@ -54,7 +54,7 @@ export default function ReceiptLine({ line, onChange }) {
             value={line.expiryDate}
             onChange={set('expiryDate')}
             title="Expiry date (optional)"
-            className={`${inputBase} col-span-2 sm:col-span-1 [color-scheme:dark]`}
+            className={`${inputBase} col-span-2 sm:col-span-1`}
           />
           <select value={line.category} onChange={set('category')} className={`${inputBase} col-span-6`}>
             {CATEGORIES.map((c) => <option key={c}>{c}</option>)}

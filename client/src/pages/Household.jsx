@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { usePlan } from '../hooks/usePlan';
 import { useOnline } from '../hooks/useOnline';
 import {
-  getHousehold, createHousehold, joinHousehold, leaveHousehold, removeMember, newInviteCode, getMe, updateMe,
+  getHousehold, createHousehold, joinHousehold, leaveHousehold, removeMember, newInviteCode,
 } from '../api/household';
 import { syncShopping } from '../offline/shopping';
 
@@ -160,43 +160,11 @@ function HouseholdDetails({ household }) {
                 </button>
               )}
             </div>
-            {household.isOwner && <p className="text-xs text-gray-600">A new code stops the old one from working.</p>}
+            {household.isOwner && <p className="text-xs text-gray-500">A new code stops the old one from working.</p>}
           </>
         )}
       </section>
     </>
-  );
-}
-
-function Reminders({ isPremium }) {
-  const qc = useQueryClient();
-  const { data: me } = useQuery({ queryKey: ['me'], queryFn: getMe });
-  const update = useMutation({
-    mutationFn: (emailReminders) => updateMe({ emailReminders }),
-    onSuccess: (user) => qc.setQueryData(['me'], user),
-  });
-
-  return (
-    <section className={card}>
-      <h2 className="text-sm font-semibold text-gray-200">Expiry reminders</h2>
-      {isPremium ? (
-        <label className="flex items-start gap-3 text-sm text-gray-400">
-          <input
-            type="checkbox"
-            checked={me?.emailReminders ?? true}
-            disabled={!me || update.isPending}
-            onChange={(e) => update.mutate(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-green-700 [color-scheme:dark]"
-          />
-          Email me in the morning when pantry items expire within 2 days. Each item is mentioned once.
-        </label>
-      ) : (
-        <p className="text-sm text-gray-500">
-          Email reminders before food expires are part of <Link to="/pricing" className="text-green-600 hover:text-green-500">Premium</Link>.
-        </p>
-      )}
-      {update.isError && <p className="text-sm text-red-400">{errorText(update.error)}</p>}
-    </section>
   );
 }
 
@@ -208,7 +176,7 @@ export default function Household() {
   return (
     <div className="min-h-screen bg-gray-950">
       <NavBar />
-      <main className="mx-auto max-w-2xl px-6 py-6 flex flex-col gap-6">
+      <main className="mx-auto max-w-2xl px-4 pt-6 pb-28 sm:px-6 sm:pb-6 flex flex-col gap-6">
         <div>
           <h1 className="text-xl font-bold text-gray-100">Household</h1>
           <p className="text-sm text-gray-500 mt-1">Share your pantry, meal plan and shopping list with the people you live with.</p>
@@ -221,10 +189,7 @@ export default function Household() {
         ) : isError ? (
           <p className="text-sm text-red-400 text-center py-8">Could not load your household.</p>
         ) : (
-          <>
-            {household ? <HouseholdDetails household={household} /> : <NoHousehold isPremium={isPremium} />}
-            <Reminders isPremium={isPremium} />
-          </>
+          household ? <HouseholdDetails household={household} /> : <NoHousehold isPremium={isPremium} />
         )}
       </main>
     </div>

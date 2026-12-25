@@ -5,6 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import NavBar from '../components/NavBar';
 import ItemForm from '../components/ItemForm';
 import ExpiryAlert from '../components/ExpiryAlert';
+import AdSlot from '../components/AdSlot';
 import { useAuth } from '../context/AuthContext';
 import { useOnline } from '../hooks/useOnline';
 import { getPantryItems, addPantryItem, updatePantryItem, deletePantryItem } from '../api/pantry';
@@ -77,7 +78,7 @@ export default function Pantry() {
     <div className="min-h-screen bg-gray-950">
       <NavBar />
 
-      <main className="mx-auto max-w-2xl px-6 py-6 flex flex-col gap-6">
+      <main className="mx-auto max-w-2xl px-4 pt-6 pb-28 sm:px-6 sm:pb-6 flex flex-col gap-6">
 
         {!online ? (
           <p className="rounded-lg border border-yellow-900 bg-yellow-950/40 px-3 py-2 text-xs text-yellow-500">
@@ -170,23 +171,23 @@ export default function Pantry() {
                       />
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between rounded-xl bg-gray-900 border border-gray-800 px-4 py-3 hover:border-gray-700 transition">
-                      <div>
+                    <div className="flex items-center justify-between gap-3 rounded-xl bg-gray-900 border border-gray-800 px-4 py-3 hover:border-gray-700 transition">
+                      <div className="min-w-0 break-words">
                         <span className="text-sm font-medium text-gray-100">{capitalize(item.name)}</span>
                         <span className="ml-2 text-sm text-gray-500">{formatQuantity(item.quantity, item.unit)}</span>
                         <ExpiryBadge date={item.expiryDate} />
                       </div>
-                      {online && <div className="flex gap-2">
+                      {online && <div className="flex shrink-0 gap-2">
                         <button
                           onClick={() => { setShowAdd(false); setEditingItem(item); }}
-                          className="rounded-lg px-3 py-1 text-xs font-medium text-gray-400 border border-gray-700 hover:bg-gray-800 transition"
+                          className="rounded-lg px-3 py-1.5 text-xs font-medium text-gray-400 border border-gray-700 hover:bg-gray-800 transition"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => deleteMutation.mutate(item._id)}
                           disabled={deleteMutation.isPending}
-                          className="rounded-lg px-3 py-1 text-xs font-medium text-red-400 border border-red-900 hover:bg-red-950 disabled:opacity-50 transition"
+                          className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-400 border border-red-900 hover:bg-red-950 disabled:opacity-50 transition"
                         >
                           Remove
                         </button>
@@ -198,6 +199,8 @@ export default function Pantry() {
             </div>
           </section>
         ))}
+
+        <AdSlot />
       </main>
     </div>
   );

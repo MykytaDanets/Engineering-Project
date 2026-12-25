@@ -41,15 +41,15 @@ export default function Register() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-md">
+    <div className="flex min-h-screen items-center justify-center bg-gray-950 px-4">
+      <div className="w-full max-w-md rounded-2xl border border-gray-800 bg-gray-900 p-6 sm:p-8">
         <div className="mb-6 text-center">
-          <h1 className="text-2xl font-bold text-gray-900">Create account</h1>
+          <h1 className="text-2xl font-bold text-gray-100">Create account</h1>
           <p className="mt-1 text-sm text-gray-500">Start planning smarter meals</p>
         </div>
 
         {serverError && (
-          <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">{serverError}</div>
+          <div className="mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">{serverError}</div>
         )}
 
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
@@ -97,7 +97,7 @@ export default function Register() {
           <button
             type="submit"
             disabled={isAuthLoading}
-            className="mt-2 rounded-lg bg-green-600 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:opacity-60"
+            className="mt-2 rounded-lg bg-green-800 py-2.5 text-sm font-semibold text-green-100 transition hover:bg-green-700 disabled:opacity-60"
           >
             {isAuthLoading ? 'Creating account…' : 'Create account'}
           </button>
