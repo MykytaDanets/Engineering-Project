@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './queryClient';
 import SyncManager from './components/SyncManager';
@@ -18,12 +18,14 @@ import Shopping from './pages/Shopping';
 
 function ProtectedRoute({ children }) {
   const { user } = useAuth();
-  return user ? children : <Navigate to="/login" replace />;
+  const location = useLocation();
+  return user ? children : <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
 }
 
 function PublicRoute({ children }) {
   const { user } = useAuth();
-  return user ? <Navigate to="/pantry" replace /> : children;
+  const { state } = useLocation();
+  return user ? <Navigate to={state?.from ?? '/pantry'} replace /> : children;
 }
 
 export default function App() {

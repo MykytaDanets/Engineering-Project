@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { NavLink } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useAuth } from '../context/AuthContext';
 import { usePlan } from '../hooks/usePlan';
 import { useOnline } from '../hooks/useOnline';
-import { db, clearOfflineData } from '../offline/db';
+import { useSignOut } from '../hooks/useSignOut';
+import { db } from '../offline/db';
 
 const PAGES = [
   ['/pantry', 'Pantry', 'M5 8h14M7 8v12h10V8M8 4h8v4H8zM10 13h4'],
@@ -34,20 +34,16 @@ function Icon({ path }) {
 }
 
 function AccountMenu({ isPremium, plan }) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const signOut = useSignOut();
   const [open, setOpen] = useState(false);
-  const qc = useQueryClient();
-  const navigate = useNavigate();
   const unsynced = useLiveQuery(() => db.outbox.count(), [], 0);
   const close = () => setOpen(false);
 
   async function handleLogout() {
     close();
     if (unsynced && !window.confirm(`${unsynced} shopping list change${unsynced === 1 ? " hasn't" : "s haven't"} synced yet and will be lost. Log out anyway?`)) return;
-    await clearOfflineData();
-    logout();
-    qc.clear();
-    navigate('/login');
+    await signOut();
   }
 
   return (

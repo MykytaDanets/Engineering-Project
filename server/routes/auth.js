@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const authMiddleware = require('../middleware/auth');
+const { exportData, deleteAccount } = require('../utils/account');
 
 const router = express.Router();
 
@@ -87,6 +88,33 @@ router.patch('/me', authMiddleware, async (req, res) => {
     res.json({ user });
   } catch (err) {
     res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/auth/me/export
+router.get('/me/export', authMiddleware, async (req, res) => {
+  try {
+    const data = await exportData(req.userId);
+    if (!data) return res.status(404).json({ message: 'User not found' });
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// DELETE /api/auth/me
+router.delete('/me', authMiddleware, async (req, res) => {
+  const { password } = req.body ?? {};
+  if (typeof password !== 'string' || !password) return res.status(400).json({ message: 'Enter your password' });
+  try {
+    const user = await User.findById(req.userId);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    if (!(await bcrypt.compare(password, user.password))) return res.status(403).json({ message: 'Wrong password' });
+    await deleteAccount(user);
+    res.json({ deleted: true });
+  } catch (err) {
+    console.error('Account deletion failed:', err.message);
+    res.status(500).json({ message: 'Your account could not be deleted completely. Try again.' });
   }
 });
 

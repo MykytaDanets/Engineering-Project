@@ -42,7 +42,7 @@ export function AuthProvider({ children }) {
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    setUser(null);
+    window.location.replace('/login');//full reload, so nothing of this user stays in memory
   };
 
   useEffect(() => {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import NavBar from '../components/NavBar';
+import { ExportData, DeleteAccount } from '../components/DataSettings';
 import { usePlan } from '../hooks/usePlan';
 import { useOnline } from '../hooks/useOnline';
 import { getMe, updateMe } from '../api/household';
@@ -62,7 +63,7 @@ function Reminders({ online }) {
             onChange={(e) => update.mutate(e.target.checked)}
             className="mt-0.5 h-4 w-4 shrink-0 accent-green-700"
           />
-          Email me in the morning when pantry items expire within 2 days. Each item is mentioned once.
+          Email me in the morning when pantry items expire within 2 days, with recipes that use them. Each item is mentioned once.
         </label>
       ) : (
         <p className="text-sm text-gray-500">
@@ -85,6 +86,8 @@ export default function Settings() {
         {!online && <p className="text-sm text-yellow-500">Offline – only the appearance can be changed right now.</p>}
         <Appearance />
         {plan && <Reminders online={online} />}
+        <ExportData online={online} />
+        <DeleteAccount online={online} />
       </main>
     </div>
   );

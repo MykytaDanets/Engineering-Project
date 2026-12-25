@@ -4,14 +4,17 @@ const User = require('../models/User');
 const authMiddleware = require('../middleware/auth');
 const { loadScope } = require('../middleware/plan');
 const { isPremium } = require('../utils/plan');
-const { newInviteCode, moveData, deleteData } = require('../utils/household');
+const { newInviteCode, moveData, removeMember } = require('../utils/household');
 const { moveUserSockets, notifyHousehold } = require('../utils/realtime');
+const { emailEnabled } = require('../utils/email');
+const { sendHouseholdInvite } = require('../utils/notifications');
 
 const router = express.Router();
 router.use(authMiddleware, loadScope);
 
 const MAX_MEMBERS = 6;
 const MAX_CODE_TRIES = 5;
+const MAX_INVITE_EMAILS = 10;//per household per day
 
 async function view(household, userId) {
   if (!household) return { household: null };
@@ -49,25 +52,6 @@ async function saveWithNewCode(household) {
     }
   }
   throw new Error('Could not create an invite code, try again');
-}
-
-async function removeMember(household, userId) {
-  const remaining = household.members.filter((m) => !m.userId.equals(userId));
-  await User.updateOne({ _id: userId }, { $set: { householdId: null } });
-  moveUserSockets(userId, household._id, null);
-
-  if (!remaining.length) {
-    await deleteData(userId);
-    await moveData(household._id, userId);
-    await household.deleteOne();
-    notifyHousehold(null, [userId]);
-    return;
-  }
-
-  household.members = remaining;
-  if (household.ownerId.equals(userId)) household.ownerId = remaining[0].userId;
-  await household.save();
-  notifyHousehold(household._id, [userId]);
 }
 
 // GET /api/household
@@ -172,6 +156,42 @@ router.post('/invite', async (req, res) => {
     res.json(await view(household, req.user._id));
   } catch (err) {
     res.status(500).json({ message: err.message });
+  }
+});
+
+// POST /api/household/invite-email
+router.post('/invite-email', async (req, res) => {
+  const { household } = req;
+  const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  if (!household) return res.status(400).json({ message: 'You are not in a household' });
+  if (!/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(email) || email.length > 254) return res.status(400).json({ message: 'Enter a valid email' });
+  if (household.members.length >= MAX_MEMBERS) return res.status(400).json({ message: `This household is full (${MAX_MEMBERS} members)` });
+  if (!emailEnabled()) return res.status(503).json({ message: 'Emails are not set up on the server. Send the link instead.' });
+
+  try {
+    if (await User.exists({ email, householdId: household._id })) {
+      return res.status(400).json({ message: 'This person is already in the household' });
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    await Household.updateOne({ _id: household._id, invitesDay: { $ne: today } }, { $set: { invitesDay: today, invitesSent: 0 } });
+    const counted = await Household.updateOne(
+      { _id: household._id, invitesSent: { $lt: MAX_INVITE_EMAILS } },
+      { $inc: { invitesSent: 1 } }
+    );
+    if (!counted.modifiedCount) {
+      return res.status(429).json({ message: `At most ${MAX_INVITE_EMAILS} invite emails a day. Send the link instead.` });
+    }
+  } catch (err) {
+    return res.status(500).json({ message: err.message });
+  }
+
+  try {
+    await sendHouseholdInvite({ to: email, from: req.user, household });
+    res.json({ sent: true });
+  } catch (err) {
+    console.error('Invite email failed:', err.message);
+    res.status(502).json({ message: 'The email could not be sent. Send the link instead.' });
   }
 });
 

@@ -2,6 +2,7 @@ const express = require('express');
 const User = require('../models/User');
 const ProcessedEvent = require('../models/ProcessedEvent');
 const stripe = require('../utils/stripe');
+const { sendPaymentFailed } = require('../utils/notifications');
 const { GRACE_DAYS } = require('../config/plans');
 
 const router = express.Router();
@@ -38,6 +39,22 @@ async function syncSubscription(subscriptionId) {
   await user.save();
 }
 
+//Stripe retries a failed payment several times, one email per invoice is enough
+async function emailPaymentFailed(userId, invoiceId) {
+  const user = await User.findOneAndUpdate(
+    { _id: userId, failedInvoiceId: { $ne: invoiceId } },
+    { $set: { failedInvoiceId: invoiceId } },
+    { returnDocument: 'after' }
+  );
+  if (!user) return;
+  try {
+    await sendPaymentFailed(user);
+  } catch (err) {
+    console.error('Payment failed email not sent:', err.message);
+    await User.updateOne({ _id: userId }, { $unset: { failedInvoiceId: 1 } });
+  }
+}
+
 async function handleEvent(event) {
   const obj = event.data.object;
 
@@ -55,11 +72,14 @@ async function handleEvent(event) {
       break;
 
     case 'invoice.payment_failed': {
+      if (obj.billing_reason === 'subscription_create') break;//first payment, there is no Premium to keep yet
       const user = await findUser(obj.customer);
-      if (user && !user.graceUntil) {
+      if (!user) break;
+      if (!user.graceUntil) {
         user.graceUntil = graceEnd();
         await user.save();
       }
+      if (user.graceUntil > new Date()) await emailPaymentFailed(user._id, obj.id);
       break;
     }
 

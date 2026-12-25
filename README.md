@@ -1,93 +1,119 @@
 # Smart Grocery Planner
 
-This is my engineering project. I built the Smart Grocery Planner to solve the personal problem of buying groceries and forgetting what to cook with them, aiming to reduce food waste.
+My engineering project: a web app that keeps track of what is in your kitchen and builds everything else on top of it. It suggests recipes for the food you already have, plans the week, writes the shopping list and warns you before food expires.
 
-![Pantry Page](image.png)
+**Live demo:** https://engineering-project-sigma.vercel.app (the first request can take about a minute, the free server has to wake up)
 
-![Recipes Page](image-1.png)
+| Pantry | Recipes |
+|---|---|
+| ![Pantry](docs/screenshots/pantry.png) | ![Recipes](docs/screenshots/recipes.png) |
 
-**Live demo:** https://engineering-project-sigma.vercel.app
+| Meal planner | Shopping list on a phone |
+|---|---|
+| ![Meal planner](docs/screenshots/planner.png) | <img src="docs/screenshots/shopping-mobile.png" alt="Shopping list on a phone" width="260"> |
 
 ---
 
-## What it does
+## Features
 
-- Create an account and log in securely
-- Manage your pantry - add, edit and remove ingredients with quantities and categories
-- Get recipe suggestions ranked by how well they match your pantry
-- See which ingredients you have and which ones you still need
-- Click any recipe to view full ingredients, instructions and a link to the source
+- **Pantry** - ingredients with quantities, categories and expiry dates
+- **Receipt scanning** - photograph a receipt, check the recognised products and add them all at once. Corrections are remembered per store
+- **Recipe matching** - recipes ranked by the quantities you have and by what expires soon. "Cook this" subtracts the ingredients from the pantry
+- **Meal planner** - drag recipes onto days or let the app fill the week, with diets and intolerances
+- **Shopping list** - made from the plan, minus what is already in the pantry, grouped by aisle
+- **In-store mode** - installable app, the list works offline and syncs when the connection is back
+- **Households** - up to 6 people share a pantry, plan and list with live updates. Invite by email, link or code
+- **Emails** - expiry reminders with recipes, failed payments, household invites
+- **Account** - light and dark theme, data export, account deletion
+
+### Free and Premium
+
+| | Free | Premium (€3.99/month) |
+|---|---|---|
+| Pantry and recipe details | ✓ | ✓ |
+| Receipt scanning | 3 AI scans a month, then unlimited basic scans | Unlimited AI scans |
+| Recipe search | 10 a day | Unlimited |
+| Planner, shopping list, offline mode | – | ✓ |
+| Starting a household, expiry emails | – | ✓ |
+| Ads and sponsored recipes | Yes | None |
+
+Payments run in Stripe test mode, so no real money is taken. To try Premium, use the test card `4242 4242 4242 4242` with any future date and any CVC. The ad and the sponsored recipes are placeholders.
 
 ---
 
 ## Tech stack
 
-| Layer       | Technology                                                    |
-|-------------|---------------------------------------------------------------|
-| Frontend    | React 18, Vite, Tailwind CSS, React Router v6, TanStack Query |
-| Backend     | Node.js, Express                                              |
-| Database    | MongoDB Atlas (Mongoose)                                      |
-| Auth        | JWT + bcrypt                                                  |
-| Recipe data | Spoonacular API                                               |
-| Hosting     | Vercel (frontend), Render (backend)                           |
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Vite, Tailwind CSS 4, React Router 7, TanStack Query, dnd-kit |
+| Offline | vite-plugin-pwa (Workbox), Dexie (IndexedDB) |
+| Backend | Node.js, Express 5, Socket.IO |
+| Database | MongoDB Atlas (Mongoose) |
+| Auth | JWT, bcrypt |
+| Payments | Stripe Checkout, Customer Portal, webhooks |
+| Receipts | Google Gemini, Tesseract.js as a fallback |
+| Recipes | Spoonacular API |
+| Email and jobs | Resend, GitHub Actions |
+| Hosting | Vercel (frontend), Render (backend) |
 
 ---
 
 ## Local setup
 
-### Prerequisites
-- Node.js 18+
-- A [MongoDB Atlas](https://mongodb.com/atlas) free cluster
-- A [Spoonacular](https://spoonacular.com/food-api) free API key
+You need Node.js 22.12 or newer, a [MongoDB Atlas](https://mongodb.com/atlas) cluster and a [Spoonacular](https://spoonacular.com/food-api) API key. The other keys are only needed for their own features.
 
-### 1. Clone the repo
+### 1. Install
 
 ```bash
 git clone https://github.com/MykytaDanets/Engineering-Project
-cd engineering-project
+cd Engineering-Project/server && npm install
+cd ../client && npm install
 ```
 
-### 2. Set up the backend
-
-```bash
-cd server
-npm install
-```
-
-Create `server/.env`:
+### 2. Create `server/.env`
 
 ```
-MONGO_URI=your_mongoDB_link
+MONGO_URI=your_mongodb_link
 JWT_SECRET=any_long_random_string
 SPOONACULAR_API_KEY=your_key
-CLIENT_URL=http://localhost:9040
+CLIENT_URL=http://localhost:5173
 PORT=5000
-STRIPE_SECRET_KEY=sk_test_...
-STRIPE_PRICE_ID=price_...
-STRIPE_WEBHOOK_SECRET=whsec_...
-GEMINI_API_KEY=your_gemini_key
 ```
 
-Start the server:
+| Optional variable | Used for |
+|---|---|
+| `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | Premium. Only test keys (`sk_test_`) are accepted |
+| `GEMINI_API_KEY` | AI receipt scanning. Without it Tesseract.js is used |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Emails. Without a verified domain Resend only delivers to your own address |
+| `JOB_SECRET` | Expiry reminder job and promo statistics |
+| `AMAZON_TAG` | Commission on partner links |
+
+### 3. Run
 
 ```bash
-npm run dev
+cd server && npm run dev   # first terminal
+cd client && npm run dev   # second terminal
 ```
 
-### 3. Set up the frontend
+Open http://localhost:5173
+
+To receive Stripe webhooks locally, install the [Stripe CLI](https://docs.stripe.com/stripe-cli) and forward the events to `localhost:5000/api/billing/webhook`:
 
 ```bash
-cd client
-npm install
-npm run dev
+stripe listen --forward-to localhost:5000/api/billing/webhook --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.payment_failed,invoice.paid
 ```
 
-Open http://localhost:9040
+---
+
+## Deployment
+
+- **Vercel:** root directory `client`, variable `VITE_API_URL` set to the backend address
+- **Render:** root directory `server`, start command `npm start`, the variables above with `CLIENT_URL` set to the frontend address
+- **Stripe:** a webhook for the events above to `https://<backend>/api/billing/webhook`
+- **GitHub Actions:** secrets `API_URL` (backend address) and `JOB_SECRET` (same value as on Render). [The workflow](.github/workflows/expiry-reminders.yml) sends the expiry reminders every day at 06:00 UTC
 
 ---
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
+MIT, see [LICENSE](LICENSE).

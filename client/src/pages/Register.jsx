@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import InputField from '../components/InputField';
 
 export default function Register() {
   const { register, isAuthLoading } = useAuth();
-  const navigate = useNavigate();
+  const { state } = useLocation();
 
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
   const [errors, setErrors] = useState({});
@@ -30,7 +30,6 @@ export default function Register() {
     setServerError('');
     try {
       await register(form.name, form.email, form.password);
-      navigate('/pantry');
     } catch (err) {
       setServerError(err.response?.data?.message || 'Something went wrong');
     }
@@ -105,7 +104,7 @@ export default function Register() {
 
         <p className="mt-6 text-center text-sm text-gray-500">
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-green-600 hover:underline">
+          <Link to="/login" state={state} className="font-medium text-green-600 hover:underline">
             Sign in
           </Link>
         </p>

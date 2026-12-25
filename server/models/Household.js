@@ -14,6 +14,8 @@ const householdSchema = new mongoose.Schema(
     ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     inviteCode: { type: String, required: true, unique: true },
     members: [memberSchema],
+    invitesDay: { type: String, default: '' },//YYYY-MM-DD
+    invitesSent: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

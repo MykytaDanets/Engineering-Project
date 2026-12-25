@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import NavBar from '../components/NavBar';
 import RecipeCard from '../components/RecipeCard';
@@ -17,7 +17,8 @@ function withSponsored(recipes, sponsored) {
 }
 
 export default function Recipes() {
-  const [selected, setSelected] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const [selected, setSelected] = useState(() => (/^\d+$/.test(params.get('open') ?? '') ? { id: Number(params.get('open')) } : null));
   const { data: plan } = usePlan();
   const qc = useQueryClient();
 
@@ -29,9 +30,15 @@ export default function Recipes() {
   });
 
   const recipes = data?.recipes ?? [];
+  const missing = selected?.missing ?? recipes.find((r) => r.id === selected?.id)?.missing;
   const message = data?.message;
   const fromCache = data?.fromCache;
   const limitReached = error?.response?.data?.code === 'LIMIT_REACHED';
+
+  function closeRecipe() {
+    setSelected(null);
+    if (params.has('open')) setParams({}, { replace: true });
+  }
 
   return (
     <div className="min-h-screen bg-gray-950">
@@ -112,8 +119,8 @@ export default function Recipes() {
       {selected && (
         <RecipeModal
           recipeId={selected.id}
-          missing={selected.missing}
-          onClose={() => setSelected(null)}
+          missing={missing}
+          onClose={closeRecipe}
         />
       )}
     </div>

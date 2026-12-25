@@ -27,6 +27,7 @@ const userSchema = new mongoose.Schema(
     currentPeriodEnd: { type: Date },
     cancelAtPeriodEnd: { type: Boolean, default: false },
     graceUntil: { type: Date },
+    failedInvoiceId: { type: String },//already emailed about it
 
     householdId: { type: mongoose.Schema.Types.ObjectId, ref: 'Household', default: null },
     emailReminders: { type: Boolean, default: true },

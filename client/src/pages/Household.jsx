@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { usePlan } from '../hooks/usePlan';
 import { useOnline } from '../hooks/useOnline';
 import {
-  getHousehold, createHousehold, joinHousehold, leaveHousehold, removeMember, newInviteCode,
+  getHousehold, createHousehold, joinHousehold, leaveHousehold, removeMember, newInviteCode, emailInvite,
 } from '../api/household';
 import { syncShopping } from '../offline/shopping';
 
@@ -86,6 +86,31 @@ function NoHousehold({ isPremium }) {
   );
 }
 
+function EmailInvite() {
+  const [email, setEmail] = useState('');
+  const invite = useMutation({ mutationFn: emailInvite, onSuccess: () => setEmail('') });
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); invite.mutate(email.trim()); }} className="flex flex-col gap-2">
+      <div className="flex flex-wrap gap-2">
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Their email"
+          aria-label="Their email"
+          className={`${inputBase} min-w-0 flex-1`}
+        />
+        <button type="submit" disabled={!email.trim() || invite.isPending} className={primaryBtn}>
+          {invite.isPending ? 'Sending…' : 'Send invite'}
+        </button>
+      </div>
+      {invite.isSuccess && <p className="text-sm text-green-600">Invite sent to {invite.variables}.</p>}
+      {invite.isError && <p className="text-sm text-red-400">{errorText(invite.error)}</p>}
+    </form>
+  );
+}
+
 function HouseholdDetails({ household }) {
   const [copied, setCopied] = useState(false);
   const leave = useHouseholdMutation(leaveHousehold);
@@ -150,7 +175,8 @@ function HouseholdDetails({ household }) {
           <p className="text-sm text-gray-500">The household is full ({household.maxMembers} members).</p>
         ) : (
           <>
-            <p className="text-sm text-gray-500">Send them this link, or the code to enter on their Household page.</p>
+            <p className="text-sm text-gray-500">Email them an invite, or send the link or code yourself.</p>
+            <EmailInvite />
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-lg bg-gray-800 px-3 py-2 font-mono text-base tracking-widest text-gray-100">{household.inviteCode}</span>
               <button onClick={copyLink} className={secondaryBtn}>{copied ? 'Link copied' : 'Copy link'}</button>

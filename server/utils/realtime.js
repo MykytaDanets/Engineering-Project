@@ -46,10 +46,14 @@ function moveUserSockets(userId, fromHouseholdId, toHouseholdId) {
   if (toHouseholdId) sockets.socketsJoin(householdRoom(toHouseholdId));
 }
 
+function disconnectUser(userId) {
+  io?.in(userRoom(userId)).disconnectSockets(true);
+}
+
 function notifyHousehold(householdId, userIds = []) {
   if (!io) return;
   const rooms = [householdId && householdRoom(householdId), ...userIds.map(userRoom)].filter(Boolean);
   io.to(rooms).emit('household');
 }
 
-module.exports = { initRealtime, notifyChange, moveUserSockets, notifyHousehold };
+module.exports = { initRealtime, notifyChange, moveUserSockets, disconnectUser, notifyHousehold };

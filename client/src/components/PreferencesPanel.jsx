@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getPreferences, savePreferences } from '../api/planner';
+import { capitalize } from '../utils/format';
 
 const inputBase = 'rounded-lg border border-gray-700 bg-gray-800 px-2 py-1.5 text-sm text-gray-100 outline-none focus:ring-2 focus:ring-green-700';
 
@@ -30,7 +31,7 @@ function PreferencesForm({ initial, diets, intolerances, onClose }) {
         <label className="flex flex-col gap-1 text-xs text-gray-400">
           Diet
           <select value={form.diet} onChange={(e) => setForm({ ...form, diet: e.target.value })} className={inputBase}>
-            {diets.map((d) => <option key={d} value={d}>{d || 'No restriction'}</option>)}
+            {diets.map((d) => <option key={d} value={d}>{capitalize(d) || 'No restriction'}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs text-gray-400">
@@ -89,7 +90,7 @@ export default function PreferencesPanel() {
   const prefs = data?.preferences;
 
   const summary = prefs
-    ? [prefs.diet || 'No diet', `${prefs.servings} servings`, ...prefs.intolerances.map((i) => `no ${i}`)].join(' · ')
+    ? [capitalize(prefs.diet) || 'No diet', `${prefs.servings} servings`, ...prefs.intolerances.map((i) => `no ${i}`)].join(' · ')
     : 'Loading…';
 
   return (
