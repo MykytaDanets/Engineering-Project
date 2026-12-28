@@ -67,6 +67,7 @@ function AddItemForm({ onAdd }) {
         value={form.name}
         onChange={(e) => setForm({ ...form, name: e.target.value })}
         placeholder="Add an item, e.g. Toilet paper"
+        maxLength={100}
         className={`${inputBase} w-full min-w-0 sm:w-auto sm:flex-1`}
       />
       <input

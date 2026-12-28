@@ -11,4 +11,6 @@ const CATEGORIES = [
 
 const UNITS = ['pcs', 'g', 'kg', 'ml', 'L', 'tbsp', 'tsp', 'cup'];
 
-module.exports = { CATEGORIES, UNITS };
+const MAX_PANTRY_ITEMS = 1000;
+
+module.exports = { CATEGORIES, UNITS, MAX_PANTRY_ITEMS };

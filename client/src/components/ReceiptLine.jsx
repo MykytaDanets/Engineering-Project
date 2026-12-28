@@ -36,6 +36,7 @@ export default function ReceiptLine({ line, onChange }) {
             value={line.name}
             onChange={set('name')}
             placeholder="Ingredient name"
+            maxLength={100}
             className={`${inputBase} col-span-6 sm:col-span-3`}
           />
           <input

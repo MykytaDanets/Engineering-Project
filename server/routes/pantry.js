@@ -3,6 +3,8 @@ const Pantry = require('../models/Pantry');
 const authMiddleware = require('../middleware/auth');
 const { loadScope } = require('../middleware/plan');
 const { notifyChange } = require('../utils/realtime');
+const { validateItem } = require('../utils/pantryItem');
+const { MAX_PANTRY_ITEMS } = require('../config/pantry');
 
 const router = express.Router();
 router.use(authMiddleware, loadScope);
@@ -23,29 +25,25 @@ router.get('/', async (req, res) => {
   }
 });
 
-function parseExpiry(value) {
-  if (value === '' || value == null) return null;
-  const date = new Date(value);
-  return isNaN(date) ? undefined : date;
-}
+const toItem = ({ name, quantity, unit, category, expiryDate }) => ({
+  name: name.trim(),
+  quantity: Number(quantity),
+  unit,
+  category,
+  expiryDate: expiryDate ? new Date(expiryDate) : null,
+});
 
 // POST /api/pantry/items
 router.post('/items', async (req, res) => {
-  const { name, quantity, unit, category } = req.body;
-  if (!name || quantity == null || !unit || !category) {
-    return res.status(400).json({ message: 'All fields are required' });
-  }
-  const expiryDate = parseExpiry(req.body.expiryDate);
-  if (expiryDate === undefined) {
-    return res.status(400).json({ message: 'Invalid expiry date' });
-  }
+  const error = validateItem(req.body);
+  if (error) return res.status(400).json({ message: error });
   try {
     const pantry = await getOrCreatePantry(req.dataId);
-    pantry.items.push({ name, quantity, unit, category, expiryDate });
+    if (pantry.items.length >= MAX_PANTRY_ITEMS) return res.status(400).json({ message: `A pantry can have at most ${MAX_PANTRY_ITEMS} items` });
+    pantry.items.push(toItem(req.body));
     await pantry.save();
     notifyChange(req, 'pantry');
-    const added = pantry.items[pantry.items.length - 1];
-    res.status(201).json(added);
+    res.status(201).json(pantry.items[pantry.items.length - 1]);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -53,7 +51,8 @@ router.post('/items', async (req, res) => {
 
 // PUT /api/pantry/items/:itemId
 router.put('/items/:itemId', async (req, res) => {
-  const { name, quantity, unit, category } = req.body;
+  const error = validateItem(req.body);
+  if (error) return res.status(400).json({ message: error });
   try {
     const pantry = await Pantry.findOne({ userId: req.dataId });
     if (!pantry) return res.status(404).json({ message: 'Pantry not found' });
@@ -61,16 +60,9 @@ router.put('/items/:itemId', async (req, res) => {
     const item = pantry.items.id(req.params.itemId);
     if (!item) return res.status(404).json({ message: 'Item not found' });
 
-    if (name != null) item.name = name;
-    if (quantity != null) item.quantity = quantity;
-    if (unit != null) item.unit = unit;
-    if (category != null) item.category = category;
-    if (req.body.expiryDate !== undefined) {
-      const expiryDate = parseExpiry(req.body.expiryDate);
-      if (expiryDate === undefined) return res.status(400).json({ message: 'Invalid expiry date' });
-      if (expiryDate?.getTime() !== item.expiryDate?.getTime()) item.reminded = false;
-      item.expiryDate = expiryDate;
-    }
+    const changes = toItem(req.body);
+    if (changes.expiryDate?.getTime() !== item.expiryDate?.getTime()) item.reminded = false;
+    item.set(changes);
 
     await pantry.save();
     notifyChange(req, 'pantry');

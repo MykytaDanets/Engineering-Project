@@ -49,7 +49,7 @@ Payments run in Stripe test mode, so no real money is taken. To try Premium, use
 | Offline | vite-plugin-pwa (Workbox), Dexie (IndexedDB) |
 | Backend | Node.js, Express 5, Socket.IO |
 | Database | MongoDB Atlas (Mongoose) |
-| Auth | JWT, bcrypt |
+| Auth and security | JWT, bcrypt, helmet, express-rate-limit |
 | Payments | Stripe Checkout, Customer Portal, webhooks |
 | Receipts | Google Gemini, Tesseract.js as a fallback |
 | Recipes | Spoonacular API |

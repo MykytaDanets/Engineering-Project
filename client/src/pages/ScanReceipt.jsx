@@ -169,6 +169,7 @@ export default function ScanReceipt() {
                 <input
                   value={store}
                   onChange={(e) => setStore(e.target.value)}
+                  maxLength={80}
                   className="rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-gray-100 outline-none focus:ring-2 focus:ring-green-700"
                 />
               </div>

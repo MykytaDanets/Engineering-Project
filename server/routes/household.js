@@ -6,6 +6,7 @@ const { loadScope } = require('../middleware/plan');
 const { isPremium } = require('../utils/plan');
 const { newInviteCode, moveData, removeMember } = require('../utils/household');
 const { moveUserSockets, notifyHousehold } = require('../utils/realtime');
+const { isEmail } = require('../utils/validate');
 const { emailEnabled } = require('../utils/email');
 const { sendHouseholdInvite } = require('../utils/notifications');
 
@@ -165,7 +166,7 @@ router.post('/invite-email', async (req, res) => {
   const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
   if (!household) return res.status(400).json({ message: 'You are not in a household' });
   if (req.user.emailVerified === false) return res.status(403).json({ message: 'Confirm your own email first, or send the link instead.' });
-  if (!/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(email) || email.length > 254) return res.status(400).json({ message: 'Enter a valid email' });
+  if (!isEmail(email)) return res.status(400).json({ message: 'Enter a valid email' });
   if (household.members.length >= MAX_MEMBERS) return res.status(400).json({ message: `This household is full (${MAX_MEMBERS} members)` });
   if (!emailEnabled()) return res.status(503).json({ message: 'Emails are not set up on the server. Send the link instead.' });
 

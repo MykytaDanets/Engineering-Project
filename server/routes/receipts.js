@@ -5,6 +5,9 @@ const authMiddleware = require('../middleware/auth');
 const { loadScope, consumeUsage, refundUsage } = require('../middleware/plan');
 const { notifyChange } = require('../utils/realtime');
 const { readReceipt, prepareReceipt, learnCorrections } = require('../utils/receipt');
+const limits = require('../middleware/limits');
+const { isText } = require('../utils/validate');
+const { MAX_PANTRY_ITEMS } = require('../config/pantry');
 const { validateItem } = require('../utils/pantryItem');
 
 const router = express.Router();
@@ -12,6 +15,8 @@ router.use(authMiddleware, loadScope);
 
 const MAX_PHOTO_MB = 8;
 const MAX_ITEMS = 100;
+const MAX_STORE = 80;
+const MAX_LINE = 200;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 const upload = multer({
@@ -31,7 +36,7 @@ function uploadPhoto(req, res, next) {
 }
 
 // POST /api/receipts/scan
-router.post('/scan', uploadPhoto, async (req, res) => {
+router.post('/scan', limits.scan, uploadPhoto, async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ message: 'Upload a JPEG, PNG or WebP photo of the receipt.' });
   }
@@ -76,14 +81,18 @@ router.post('/confirm', async (req, res) => {
   if (items.length > MAX_ITEMS) {
     return res.status(400).json({ message: `A receipt can have at most ${MAX_ITEMS} items.` });
   }
+  if (store && !isText(store, MAX_STORE)) return res.status(400).json({ message: 'The store name is too long' });
   for (const item of items) {
     const error = validateItem(item);
     if (error) return res.status(400).json({ message: error });
+    if (item.text && !isText(item.text, MAX_LINE)) return res.status(400).json({ message: 'A receipt line is too long' });
   }
 
   try {
     let pantry = await Pantry.findOne({ userId: req.dataId });
     if (!pantry) pantry = new Pantry({ userId: req.dataId, items: [] });
+
+    if (pantry.items.length + items.length > MAX_PANTRY_ITEMS) return res.status(400).json({ message: `A pantry can have at most ${MAX_PANTRY_ITEMS} items` });
 
     let merged = 0;
     for (const item of items) {

@@ -38,6 +38,7 @@ export default function ItemForm({ initial, onSubmit, onCancel, loading }) {
             value={form.name}
             onChange={handleChange}
             placeholder="e.g. Milk"
+            maxLength={100}
             className={`${inputBase} ${errors.name ? 'border-red-500' : 'border-gray-700'}`}
           />
           {errors.name && <p className="text-xs text-red-400">{errors.name}</p>}

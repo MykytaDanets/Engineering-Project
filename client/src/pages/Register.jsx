@@ -58,6 +58,7 @@ export default function Register() {
             name="name"
             type="text"
             autoComplete="name"
+            maxLength={80}
             value={form.name}
             onChange={handleChange}
             error={errors.name}

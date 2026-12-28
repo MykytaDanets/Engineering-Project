@@ -2,6 +2,8 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const User = require('../models/User');
 const authMiddleware = require('../middleware/auth');
+const limits = require('../middleware/limits');
+const { isText, isEmail } = require('../utils/validate');
 const { signToken, passwordError, hashToken } = require('../utils/session');
 const { sendTokenEmail } = require('../utils/accountEmails');
 const { emailEnabled } = require('../utils/email');
@@ -11,14 +13,17 @@ const { exportData, deleteAccount } = require('../utils/account');
 const router = express.Router();
 
 const SALT_ROUNDS = 10;
+const MAX_NAME = 80;
+const NO_USER_HASH = bcrypt.hashSync('no such user', SALT_ROUNDS);//so a missing account takes as long to check as a wrong password
 
 // POST /api/auth/register
-router.post('/register', async (req, res) => {
+router.post('/register', limits.register, async (req, res) => {
   const { name, email, password } = req.body;
 
-  if (!name || !email || !password) {
-    return res.status(400).json({ message: 'All fields are required' });
-  }
+  if (!isText(name, MAX_NAME)) return res.status(400).json({ message: `Enter a name of up to ${MAX_NAME} characters` });
+  if (!isEmail(email)) return res.status(400).json({ message: 'Enter a valid email' });
+  const error = passwordError(password);
+  if (error) return res.status(400).json({ message: error });
 
   try {
     const existing = await User.findOne({ email });
@@ -38,21 +43,17 @@ router.post('/register', async (req, res) => {
 });
 
 // POST /api/auth/login
-router.post('/login', async (req, res) => {
+router.post('/login', limits.login, async (req, res) => {
   const { email, password } = req.body;
 
-  if (!email || !password) {
+  if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
     return res.status(400).json({ message: 'Email and password are required' });
   }
 
   try {
     const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(401).json({ message: 'Invalid credentials' });
-    }
-
-    const match = await bcrypt.compare(password, user.password);
-    if (!match) {
+    const match = await bcrypt.compare(password, user?.password ?? NO_USER_HASH);
+    if (!user || !match) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
@@ -64,7 +65,7 @@ router.post('/login', async (req, res) => {
 });
 
 // POST /api/auth/verify-email
-router.post('/verify-email', async (req, res) => {
+router.post('/verify-email', limits.emailLink, async (req, res) => {
   const { token } = req.body ?? {};
   if (typeof token !== 'string') return res.status(400).json({ message: 'The link is not complete' });
   try {
@@ -94,9 +95,9 @@ router.post('/resend-verification', authMiddleware, async (req, res) => {
 });
 
 // POST /api/auth/forgot-password  – same answer whether the account exists or not
-router.post('/forgot-password', async (req, res) => {
+router.post('/forgot-password', limits.forgotPassword, async (req, res) => {
   const { email } = req.body ?? {};
-  if (typeof email !== 'string' || !email.trim()) return res.status(400).json({ message: 'Enter your email' });
+  if (!isEmail(email)) return res.status(400).json({ message: 'Enter a valid email' });
   if (!emailEnabled()) return res.status(503).json({ message: 'Emails are not set up on the server.' });
   try {
     const user = await User.findOne({ email });
@@ -108,7 +109,7 @@ router.post('/forgot-password', async (req, res) => {
 });
 
 // POST /api/auth/reset-password
-router.post('/reset-password', async (req, res) => {
+router.post('/reset-password', limits.emailLink, async (req, res) => {
   const { token, password } = req.body ?? {};
   if (typeof token !== 'string') return res.status(400).json({ message: 'The link is not complete' });
   const error = passwordError(password);
@@ -120,6 +121,7 @@ router.post('/reset-password', async (req, res) => {
       { $set: { password: hashed, emailVerified: true }, $inc: { tokenVersion: 1 }, $unset: { resetToken: 1 } }
     );
     if (!user) return res.status(400).json({ message: 'This link has expired or was already used. Ask for a new one.' });
+    limits.unlockLogin(user.email);
     disconnectUser(user._id);
     res.json({ reset: true });
   } catch (err) {
@@ -128,7 +130,7 @@ router.post('/reset-password', async (req, res) => {
 });
 
 // POST /api/auth/change-password
-router.post('/change-password', authMiddleware, async (req, res) => {
+router.post('/change-password', authMiddleware, limits.passwordCheck, async (req, res) => {
   const { currentPassword, newPassword } = req.body ?? {};
   const error = passwordError(newPassword);
   if (typeof currentPassword !== 'string') return res.status(400).json({ message: 'Enter your current password' });
@@ -186,7 +188,7 @@ router.get('/me/export', authMiddleware, async (req, res) => {
 });
 
 // DELETE /api/auth/me
-router.delete('/me', authMiddleware, async (req, res) => {
+router.delete('/me', authMiddleware, limits.passwordCheck, async (req, res) => {
   const { password } = req.body ?? {};
   if (typeof password !== 'string' || !password) return res.status(400).json({ message: 'Enter your password' });
   try {

@@ -78,7 +78,7 @@ async function prepareReceipt(receipt) {
   const difference = round(total - linesSum);
 
   return {
-    store: receipt.store,
+    store: receipt.store.slice(0, 80),
     date: receipt.date,
     reader: receipt.reader,
     total,
@@ -87,8 +87,8 @@ async function prepareReceipt(receipt) {
     totalMatches: total > 0 && Math.abs(difference) <= TOTAL_TOLERANCE,
     lines: lines.map((line, i) => ({
       id: i,
-      text: line.text,
-      name: line.name,
+      text: line.text.slice(0, 200),
+      name: line.name.slice(0, 100),
       quantity: line.quantity > 0 ? line.quantity : 1,
       unit: line.unit,
       category: line.category,

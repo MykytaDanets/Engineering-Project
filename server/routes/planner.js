@@ -8,6 +8,7 @@ const { candidateRecipes, LimitError } = require('../utils/recipeSearch');
 const { rankRecipes, isExpired } = require('../utils/matching');
 const { spoonacularError } = require('../utils/spoonacular');
 const { weekStart } = require('../utils/week');
+const { isText } = require('../utils/validate');
 const { DIETS, INTOLERANCES } = require('../config/diets');
 
 const router = express.Router();
@@ -15,6 +16,8 @@ router.use(authMiddleware, requirePremium);
 
 const MAX_PER_DAY = 6;
 const MAX_SERVINGS = 20;
+const MAX_TITLE = 200;
+const MAX_URL = 500;
 
 function sendError(res, err) {
   if (err instanceof LimitError) return res.status(429).json(err.body);
@@ -74,18 +77,22 @@ router.get('/', async (req, res) => {
 router.post('/entries', async (req, res) => {
   const week = readWeek(req, res);
   if (!week) return;
-  const { recipeId, title, image = '', readyInMinutes } = req.body;
+  const { title } = req.body;
+  const recipeId = Number(req.body.recipeId);
+  const image = req.body.image || '';
+  const readyInMinutes = Number(req.body.readyInMinutes) || undefined;
   const day = Number(req.body.day);
   const servings = Number(req.body.servings ?? req.user.preferences.servings);
 
   if (!validDay(day)) return res.status(400).json({ message: 'Invalid day' });
   if (!validServings(servings)) return res.status(400).json({ message: `Servings must be 1–${MAX_SERVINGS}` });
-  if (!Number.isInteger(Number(recipeId)) || !title) return res.status(400).json({ message: 'Recipe id and title are required' });
+  if (!Number.isSafeInteger(recipeId) || recipeId <= 0 || !isText(title, MAX_TITLE)) return res.status(400).json({ message: 'Recipe id and title are required' });
+  if (image && !(isText(image, MAX_URL) && image.startsWith('https://'))) return res.status(400).json({ message: 'Invalid image' });
 
   try {
     const plan = await findPlan(req.dataId, week);
     if (perDay(plan, day) >= MAX_PER_DAY) return res.status(400).json({ message: `At most ${MAX_PER_DAY} meals per day` });
-    plan.entries.push({ day, recipeId: Number(recipeId), title, image, servings, readyInMinutes });
+    plan.entries.push({ day, recipeId, title, image, servings, readyInMinutes });
     await plan.save();
     notifyChange(req, 'planner');
     res.status(201).json(plan);

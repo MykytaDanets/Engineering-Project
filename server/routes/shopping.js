@@ -7,7 +7,8 @@ const { requirePremium } = require('../middleware/plan');
 const { notifyChange } = require('../utils/realtime');
 const { getRecipes, spoonacularError } = require('../utils/spoonacular');
 const { buildShoppingItems } = require('../utils/shopping');
-const { validateItem, capitalize } = require('../utils/pantryItem');
+const { isObject } = require('../utils/validate');
+const { validateItem, capitalize, MAX_NAME, MAX_QUANTITY } = require('../utils/pantryItem');
 const { weekStart } = require('../utils/week');
 const { UNITS } = require('../config/pantry');
 
@@ -25,11 +26,11 @@ async function findList(userId) {
 }
 
 function newItem(body) {
-  const name = String(body.name ?? '').trim();
+  const name = String(body.name ?? '').trim().slice(0, MAX_NAME);
   const quantity = Number(body.quantity ?? 1);
   const unit = body.unit ?? 'pcs';
   if (!name) return { error: 'Name is required' };
-  if (!(quantity > 0)) return { error: 'Enter a valid quantity' };
+  if (!(quantity > 0 && quantity <= MAX_QUANTITY)) return { error: 'Enter a valid quantity' };
   if (!UNITS.includes(unit)) return { error: 'Invalid unit' };
   return { item: { name, quantity, unit, aisle: MANUAL_AISLE, manual: true } };
 }
@@ -77,7 +78,7 @@ function applyOp(list, op, pantry) {
       list.items = list.items.filter((i) => !i.checked);
       return;
     case 'toPantry':
-      if (Array.isArray(op.items)) moveToPantry(list, pantry, op.items.slice(0, MAX_ITEMS));
+      if (Array.isArray(op.items)) moveToPantry(list, pantry, op.items.filter(isObject).slice(0, MAX_ITEMS));
   }
 }
 
