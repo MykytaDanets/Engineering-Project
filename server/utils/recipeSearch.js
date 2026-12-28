@@ -22,14 +22,22 @@ function searchKey(names, expiring, prefs) {
   return `search:${names.join(',')}|exp:${expiring.join(',')}|${prefs.diet ?? ''}|${intolerances}`;
 }
 
-async function candidateRecipes(user, pantryItems) {
+//fresh: false = after a pantry change reuse the last search instead of paying for a new one
+async function candidateRecipes(user, pantryItems, { ownerId = user._id, fresh = true } = {}) {
   const names = uniqueNames(pantryItems.filter((i) => !isExpired(i)));
   const expiring = uniqueNames(pantryItems.filter((i) => expiresSoon(i)));
   const prefs = user.preferences ?? {};
   const key = searchKey(names, expiring, prefs);
 
+  const lastKey = `last:${ownerId}|${searchKey([], [], prefs)}`;
+
   const cached = cache.get(key);
-  if (cached) return { recipes: cached, fromCache: true };
+  if (cached) {
+    cache.set(lastKey, key);
+    return { recipes: cached, fromCache: true };
+  }
+  const last = fresh ? null : cache.get(cache.get(lastKey));
+  if (last) return { recipes: last, fromCache: true, outdated: true };
 
   if (!(await consumeUsage(user, 'searches'))) throw new LimitError(limitReached('searches'));
 
@@ -49,10 +57,12 @@ async function candidateRecipes(user, pantryItems) {
   if (focused) {
     const recipes = merge(focused, main);
     cache.set(key, recipes);
+    cache.set(lastKey, key);
     return { recipes, fromCache: false };
   }
 
   cache.set(key, main);
+  cache.set(lastKey, key);
   focusedSearch.then((late) => cache.set(key, merge(late, main))).catch(() => {});
   return { recipes: main, fromCache: false, partial: true };
 }

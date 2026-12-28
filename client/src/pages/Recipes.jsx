@@ -5,7 +5,7 @@ import NavBar from '../components/NavBar';
 import RecipeCard from '../components/RecipeCard';
 import AdSlot from '../components/AdSlot';
 import RecipeModal from '../components/RecipeModal';
-import { getRecipes } from '../api/recipes';
+import { getRecipes, searchRecipes } from '../api/recipes';
 import { usePlan } from '../hooks/usePlan';
 import { ONE_HOUR } from '../constants';
 
@@ -22,12 +22,15 @@ export default function Recipes() {
   const { data: plan } = usePlan();
   const qc = useQueryClient();
 
-  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
+  const loadWith = (fetcher) => () => fetcher().finally(() => qc.invalidateQueries({ queryKey: ['plan'] }));
+  const { data, isLoading, isError, error, isFetching } = useQuery({
     queryKey: ['recipes'],
-    queryFn: () => getRecipes().finally(() => qc.invalidateQueries({ queryKey: ['plan'] })),
+    queryFn: loadWith(getRecipes),
     staleTime: ONE_HOUR,
     retry: (count, err) => !err?.response && count < 1,
   });
+
+  const refresh = () => qc.fetchQuery({ queryKey: ['recipes'], queryFn: loadWith(searchRecipes), staleTime: 0 }).catch(() => {});
 
   const recipes = data?.recipes ?? [];
   const missing = selected?.missing ?? recipes.find((r) => r.id === selected?.id)?.missing;
@@ -48,7 +51,10 @@ export default function Recipes() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-bold text-gray-100">Recipe Suggestions</h1>
-            {fromCache && (
+            {data?.outdated && (
+              <p className="text-xs text-yellow-600 mt-0.5">Your pantry has changed. Matches are up to date, press Refresh to look for new recipes.</p>
+            )}
+            {fromCache && !data?.outdated && (
               <p className="text-xs text-gray-500 mt-0.5">Cached results · updates hourly</p>
             )}
             {data?.partial && (
@@ -56,7 +62,7 @@ export default function Recipes() {
             )}
           </div>
           <button
-            onClick={() => refetch()}
+            onClick={refresh}
             disabled={isFetching}
             className="rounded-lg border border-gray-700 px-3 py-1.5 text-xs font-medium text-gray-400 hover:bg-gray-800 hover:text-gray-100 disabled:opacity-50 transition"
           >

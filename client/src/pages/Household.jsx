@@ -23,7 +23,7 @@ function useHouseholdMutation(mutationFn) {
     mutationFn,
     onSuccess: (household) => {
       qc.setQueryData(['household'], household);
-      qc.invalidateQueries({ predicate: (q) => !['household', 'recipes'].includes(q.queryKey[0]) });
+      qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'household' });
       syncShopping(user.id).catch(() => {});
     },
   });

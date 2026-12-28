@@ -38,10 +38,13 @@ router.get('/', async (req, res) => {
       return res.json({ recipes: [], message: 'Everything in your pantry has expired. Add something fresh first.' });
     }
 
-    const { recipes, fromCache, partial } = await candidateRecipes(req.user, items);
+    const { recipes, fromCache, partial, outdated } = await candidateRecipes(req.user, items, {
+      ownerId: req.dataId,
+      fresh: req.query.fresh === '1',
+    });
     const sponsored = pickSponsored(req.user, items);
     if (sponsored) count('sponsored', sponsored.id, 'views');
-    res.json({ recipes: rankRecipes(recipes, items), sponsored, fromCache, partial });
+    res.json({ recipes: rankRecipes(recipes, items), sponsored, fromCache, partial, outdated });
   } catch (err) {
     sendError(res, err);
   }

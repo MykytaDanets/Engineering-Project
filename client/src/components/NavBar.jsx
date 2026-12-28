@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useAuth } from '../context/AuthContext';
 import { usePlan } from '../hooks/usePlan';
 import { useOnline } from '../hooks/useOnline';
+import VerifyEmailNotice from './VerifyEmailNotice';
 import { useSignOut } from '../hooks/useSignOut';
 import { db } from '../offline/db';
 
@@ -99,6 +100,7 @@ export default function NavBar() {
           </div>
         </div>
       </header>
+      {online && plan?.emailVerified === false && <VerifyEmailNotice />}
 
       <nav aria-label="Pages" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-gray-800 bg-gray-900 pb-[env(safe-area-inset-bottom)] sm:hidden">
         {PAGES.map(([to, label, path]) => (

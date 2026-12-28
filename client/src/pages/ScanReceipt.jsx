@@ -5,6 +5,7 @@ import NavBar from '../components/NavBar';
 import ReceiptLine from '../components/ReceiptLine';
 import { scanReceipt, confirmReceipt } from '../api/receipts';
 import { resizeImage } from '../utils/resizeImage';
+import { pantryChanged } from '../queryClient';
 import { usePlan } from '../hooks/usePlan';
 
 function errorText(err, fallback) {
@@ -61,7 +62,7 @@ export default function ScanReceipt() {
   const confirm = useMutation({
     mutationFn: confirmReceipt,
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['pantry'] });
+      pantryChanged();
       navigate('/pantry');
     },
   });

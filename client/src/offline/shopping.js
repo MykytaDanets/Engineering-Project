@@ -1,6 +1,6 @@
 import { db } from './db';
 import { getShoppingList, syncShoppingOps, generateShoppingList } from '../api/shopping';
-import { queryClient } from '../queryClient';
+import { pantryChanged } from '../queryClient';
 
 export const MANUAL_AISLE = 'Added by you';
 const MAX_SYNC_OPS = 500;//max operetions on the server
@@ -64,7 +64,7 @@ async function runSync(userId) {
     const batch = ops.slice(0, MAX_SYNC_OPS);
     const list = await syncShoppingOps(batch.map((o) => o.op));
     await saveRebased(userId, list, batch);
-    if (batch.some((o) => o.op.type === 'toPantry')) queryClient.invalidateQueries({ queryKey: ['pantry'] });
+    if (batch.some((o) => o.op.type === 'toPantry')) pantryChanged();
     ops = await pendingOps(userId);
   }
 }

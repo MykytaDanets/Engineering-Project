@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
 import NavBar from '../components/NavBar';
 import ItemForm from '../components/ItemForm';
@@ -11,6 +11,7 @@ import { useOnline } from '../hooks/useOnline';
 import { getPantryItems, addPantryItem, updatePantryItem, deletePantryItem } from '../api/pantry';
 import { cachedFetch } from '../offline/cache';
 import { db } from '../offline/db';
+import { pantryChanged } from '../queryClient';
 import { formatQuantity, capitalize, daysUntil } from '../utils/format';
 
 const pendingPantryItems = (userId) =>
@@ -41,7 +42,6 @@ function ExpiryBadge({ date }) {
 }
 
 export default function Pantry() {
-  const qc = useQueryClient();
   const { user } = useAuth();
   const online = useOnline();
 
@@ -55,21 +55,19 @@ export default function Pantry() {
   });
   const pending = useLiveQuery(() => pendingPantryItems(user.id), [user.id], []);
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: ['pantry'] });
-
   const addMutation = useMutation({
     mutationFn: addPantryItem,
-    onSuccess: () => { invalidate(); setShowAdd(false); },
+    onSuccess: () => { pantryChanged(); setShowAdd(false); },
   });
 
   const editMutation = useMutation({
     mutationFn: ({ id, data }) => updatePantryItem(id, data),
-    onSuccess: () => { invalidate(); setEditingItem(null); },
+    onSuccess: () => { pantryChanged(); setEditingItem(null); },
   });
 
   const deleteMutation = useMutation({
     mutationFn: deletePantryItem,
-    onSuccess: invalidate,
+    onSuccess: pantryChanged,
   });
 
   const grouped = groupByCategory(items);

@@ -22,6 +22,35 @@ function sendPaymentFailed(user) {
   });
 }
 
+function sendLinkEmail(user, { subject, intro, action, link, note }) {
+  return sendEmail({
+    to: user.email,
+    subject,
+    text: [`Hi ${user.name},`, '', intro, '', `${action}: ${link}`, '', note].join('\n'),
+    html: `
+      <p>Hi ${escapeHtml(user.name)},</p>
+      <p>${intro}</p>
+      <p><a href="${link}">${action}</a></p>
+      <p style="color:#6b7280;font-size:12px">${note}</p>`,
+  });
+}
+
+const sendVerifyEmail = (user, token) => sendLinkEmail(user, {
+  subject: 'Confirm your email',
+  intro: 'Welcome to Smart Grocery Planner. Please confirm that this is your email address.',
+  action: 'Confirm email',
+  link: `${clientUrl()}/verify-email?token=${token}`,
+  note: 'The link works for 48 hours. If you did not create this account, you can ignore this email.',
+});
+
+const sendPasswordReset = (user, token) => sendLinkEmail(user, {
+  subject: 'Reset your password',
+  intro: 'Someone asked to reset the password of your Smart Grocery Planner account.',
+  action: 'Choose a new password',
+  link: `${clientUrl()}/reset-password?token=${token}`,
+  note: 'The link works for one hour. If it wasn’t you, ignore this email and your password stays the same.',
+});
+
 function sendHouseholdInvite({ to, from, household }) {
   const link = `${clientUrl()}/household?join=${household.inviteCode}`;
   return sendEmail({
@@ -46,4 +75,4 @@ function sendHouseholdInvite({ to, from, household }) {
   });
 }
 
-module.exports = { sendPaymentFailed, sendHouseholdInvite };
+module.exports = { sendPaymentFailed, sendVerifyEmail, sendPasswordReset, sendHouseholdInvite };

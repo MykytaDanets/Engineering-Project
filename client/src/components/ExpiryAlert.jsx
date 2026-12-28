@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { removePantryItems } from '../api/pantry';
+import { pantryChanged } from '../queryClient';
 import { capitalize, daysUntil } from '../utils/format';
 
 const SOON_DAYS = 3;
@@ -10,7 +11,6 @@ const names = (items) => items.map((i) => capitalize(i.name)).join(', ');
 const whenText = (days) => (days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`);
 
 export default function ExpiryAlert({ items, readOnly = false }) {
-  const qc = useQueryClient();
   const [confirming, setConfirming] = useState(false);
 
   const dated = items.filter((i) => i.expiryDate).map((i) => ({ ...i, days: daysUntil(i.expiryDate) }));
@@ -21,7 +21,7 @@ export default function ExpiryAlert({ items, readOnly = false }) {
     mutationFn: () => removePantryItems(expired.map((i) => i._id)),
     onSuccess: () => {
       setConfirming(false);
-      qc.invalidateQueries({ queryKey: ['pantry'] });
+      pantryChanged();
     },
   });
 

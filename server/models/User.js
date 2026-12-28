@@ -1,5 +1,14 @@
 const mongoose = require('mongoose');
 
+const emailTokenSchema = new mongoose.Schema(
+  {
+    hash: { type: String },
+    expires: { type: Date },
+    sentAt: { type: Date },
+  },
+  { _id: false }
+);
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -20,6 +29,11 @@ const userSchema = new mongoose.Schema(
       required: [true, 'Password is required'],
       minlength: [6, 'Password must be at least 6 characters'],
     },
+
+    tokenVersion: { type: Number, default: 0 },
+    emailVerified: { type: Boolean },//missing on accounts from before verification, they count as verified
+    verifyToken: { type: emailTokenSchema, select: false },
+    resetToken: { type: emailTokenSchema, select: false },
 
     stripeCustomerId: { type: String, index: true, sparse: true },
     stripeSubscriptionId: { type: String },

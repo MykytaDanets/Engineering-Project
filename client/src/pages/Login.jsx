@@ -83,7 +83,11 @@ export default function Login() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-gray-500">
+        <p className="mt-4 text-center text-sm">
+          <Link to="/forgot-password" className="text-gray-500 hover:underline">Forgot your password?</Link>
+        </p>
+
+        <p className="mt-3 text-center text-sm text-gray-500">
           No account yet?{' '}
           <Link to="/register" state={state} className="font-medium text-green-600 hover:underline">
             Create one

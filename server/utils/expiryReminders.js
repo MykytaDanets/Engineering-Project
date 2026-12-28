@@ -22,9 +22,9 @@ async function recipientsFor(ownerId) {
   const users = await User.find(household
     ? { _id: { $in: household.members.map((m) => m.userId) } }
     : { _id: ownerId, householdId: null }
-  ).select('name email emailReminders preferences subscriptionStatus graceUntil');
+  ).select('name email emailReminders emailVerified preferences subscriptionStatus graceUntil');
   if (!users.some(ownPremium)) return [];
-  return users.filter((u) => u.emailReminders !== false);
+  return users.filter((u) => u.emailReminders !== false && u.emailVerified !== false);
 }
 
 //has to suit everyone who gets the email

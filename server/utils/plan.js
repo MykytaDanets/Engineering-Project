@@ -26,6 +26,7 @@ function remaining(user, kind) {
 
 function planSummary(user) {
   return {
+    emailVerified: user.emailVerified !== false,
     plan: isPremium(user) ? 'premium' : 'free',
     viaHousehold: !ownPremium(user) && isPremium(user),
     subscriptionStatus: user.subscriptionStatus,

@@ -3,17 +3,17 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { cookRecipe } from '../api/recipes';
 import { addPlanEntry } from '../api/planner';
 import { usePlan } from '../hooks/usePlan';
+import { pantryChanged } from '../queryClient';
 import { mondayOf, DAY_NAMES } from '../utils/week';
 
 const inputBase = 'rounded-lg border border-gray-700 bg-gray-800 px-2 py-1.5 text-sm text-gray-100 outline-none focus:ring-2 focus:ring-green-700';
 const errorText = (err) => err?.response?.data?.message || 'Something went wrong';
 
 function CookPanel({ recipe }) {
-  const qc = useQueryClient();
   const [servings, setServings] = useState(recipe.servings || 1);
   const cook = useMutation({
     mutationFn: () => cookRecipe(recipe.id, servings),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['pantry'] }),
+    onSuccess: pantryChanged,
   });
 
   if (cook.isSuccess) {

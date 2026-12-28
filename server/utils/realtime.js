@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { Server } = require('socket.io');
 const User = require('../models/User');
+const { isCurrentToken } = require('./session');
 
 let io = null;
 
@@ -10,9 +11,12 @@ const householdRoom = (householdId) => `household:${householdId}`;
 function initRealtime(server) {
   io = new Server(server, { cors: { origin: process.env.CLIENT_URL || 'http://localhost:5173' } });
 
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     try {
-      socket.data.userId = jwt.verify(socket.handshake.auth?.token, process.env.JWT_SECRET).userId;
+      const decoded = jwt.verify(socket.handshake.auth?.token, process.env.JWT_SECRET);
+      const user = await User.findById(decoded.userId).select('tokenVersion');
+      if (!isCurrentToken(user, decoded)) return next(new Error('Unauthorised'));
+      socket.data.userId = decoded.userId;
       next();
     } catch {
       next(new Error('Unauthorised'));
@@ -46,8 +50,10 @@ function moveUserSockets(userId, fromHouseholdId, toHouseholdId) {
   if (toHouseholdId) sockets.socketsJoin(householdRoom(toHouseholdId));
 }
 
-function disconnectUser(userId) {
-  io?.in(userRoom(userId)).disconnectSockets(true);
+function disconnectUser(userId, exceptSocketId) {
+  if (!io) return;
+  const sockets = io.in(userRoom(userId));
+  (exceptSocketId ? sockets.except(exceptSocketId) : sockets).disconnectSockets(true);
 }
 
 function notifyHousehold(householdId, userIds = []) {

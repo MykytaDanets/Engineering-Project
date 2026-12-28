@@ -3,14 +3,10 @@ const Household = require('../models/Household');
 const { FREE_LIMITS } = require('../config/plans');
 const { isPremium, ownPremium, USAGE } = require('../utils/plan');
 
-async function loadUser(req, res) {
+//needs authMiddleware
+async function loadUser(req) {
   if (req.user) return req.user;
-  const user = await User.findById(req.userId);
-  if (!user) {
-    res.status(401).json({ message: 'This account no longer exists' });
-    return null;
-  }
-
+  const user = req.account;
   const household = user.householdId ? await Household.findById(user.householdId) : null;
   if (household && !ownPremium(user)) {
     const others = await User.find({ _id: { $in: household.members.map((m) => m.userId) } })
@@ -26,7 +22,8 @@ async function loadUser(req, res) {
 
 async function loadScope(req, res, next) {
   try {
-    if (await loadUser(req, res)) next();
+    await loadUser(req);
+    next();
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -34,8 +31,7 @@ async function loadScope(req, res, next) {
 
 async function requirePremium(req, res, next) {
   try {
-    const user = await loadUser(req, res);
-    if (!user) return;
+    const user = await loadUser(req);
     if (!isPremium(user)) {
       return res.status(403).json({ message: 'This feature is part of Premium.', code: 'PREMIUM_REQUIRED' });
     }

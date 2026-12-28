@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import NavBar from '../components/NavBar';
+import ChangePassword from '../components/ChangePassword';
 import { ExportData, DeleteAccount } from '../components/DataSettings';
 import { usePlan } from '../hooks/usePlan';
 import { useOnline } from '../hooks/useOnline';
@@ -86,6 +87,7 @@ export default function Settings() {
         {!online && <p className="text-sm text-yellow-500">Offline – only the appearance can be changed right now.</p>}
         <Appearance />
         {plan && <Reminders online={online} />}
+        <ChangePassword online={online} />
         <ExportData online={online} />
         <DeleteAccount online={online} />
       </main>

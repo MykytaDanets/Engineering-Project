@@ -23,8 +23,8 @@ My engineering project: a web app that keeps track of what is in your kitchen an
 - **Shopping list** - made from the plan, minus what is already in the pantry, grouped by aisle
 - **In-store mode** - installable app, the list works offline and syncs when the connection is back
 - **Households** - up to 6 people share a pantry, plan and list with live updates. Invite by email, link or code
-- **Emails** - expiry reminders with recipes, failed payments, household invites
-- **Account** - light and dark theme, data export, account deletion
+- **Emails** - expiry reminders with recipes, failed payments, household invites, password reset
+- **Account** - email confirmation, password reset, light and dark theme, data export, account deletion
 
 ### Free and Premium
 

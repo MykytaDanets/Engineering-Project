@@ -20,8 +20,7 @@ function sendError(res, err) {
 // GET /api/billing/status
 router.get('/status', async (req, res) => {
   try {
-    const user = await loadUser(req, res);
-    if (!user) return;
+    const user = await loadUser(req);
     res.json(planSummary(user));
   } catch (err) {
     res.status(500).json({ message: err.message });

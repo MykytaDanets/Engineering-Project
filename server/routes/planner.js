@@ -156,7 +156,7 @@ router.post('/autofill', async (req, res) => {
     const emptyDays = [0, 1, 2, 3, 4, 5, 6].filter((d) => perDay(plan, d) === 0);
     if (!emptyDays.length) return res.status(400).json({ message: 'Every day already has a meal.' });
 
-    const { recipes } = await candidateRecipes(req.user, items);
+    const { recipes } = await candidateRecipes(req.user, items, { ownerId: req.dataId });
     const planned = new Set(plan.entries.map((e) => e.recipeId));
     const ranked = rankRecipes(recipes, items)
       .filter((r) => !planned.has(r.id))
