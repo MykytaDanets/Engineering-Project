@@ -7,7 +7,7 @@ async function loadUser(req, res) {
   if (req.user) return req.user;
   const user = await User.findById(req.userId);
   if (!user) {
-    res.status(404).json({ message: 'User not found' });
+    res.status(401).json({ message: 'This account no longer exists' });
     return null;
   }
 

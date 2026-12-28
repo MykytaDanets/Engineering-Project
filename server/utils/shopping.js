@@ -1,5 +1,5 @@
 const { toBase, convertTo, friendly } = require('./units');
-const { isStaple, pantryFor } = require('./matching');
+const { isStaple, pantryFor, isExpired } = require('./matching');
 
 const BASE_UNIT = { mass: 'g', volume: 'ml', count: 'pcs' };
 
@@ -41,21 +41,33 @@ function mergeIngredients(plan, recipes) {
   return [...merged.values()];
 }
 
+const isExact = (stock, name) => stock.name.toLowerCase().trim() === name.toLowerCase().trim();
+
+//takes the amount out of the stock, so two ingredients can't use the same rice twice. Returns what is still needed
+function takeFromStock(stock, dim, needed, name) {
+  let left = needed;
+  for (const item of stock) {
+    const available = convertTo(dim, item.quantity, item.unit, name);
+    if (!(available > 0) || left <= 0) continue;
+    const taken = Math.min(available, left);
+    item.quantity *= 1 - taken / available;
+    left -= taken;
+  }
+  return left;
+}
+
 function subtractPantry(items, pantryItems) {
+  const stockLeft = pantryItems.filter((p) => !isExpired(p)).map(({ name, quantity, unit }) => ({ name, quantity, unit }));
   const result = [];
 
   for (const item of items) {
-    const stock = pantryFor(item.name, pantryItems);
+    const stock = pantryFor(item.name, stockLeft).sort((a, b) => isExact(b, item.name) - isExact(a, item.name));
 
     for (const [dim, needed] of Object.entries(item.amounts)) {
-      const have = stock
-        .map((p) => convertTo(dim, p.quantity, p.unit, item.name))
-        .filter((v) => v !== null)
-        .reduce((sum, v) => sum + v, 0);
-      const toBuy = needed - have;
+      const toBuy = takeFromStock(stock, dim, needed, item.name);
       if (toBuy <= 0.001) continue;
 
-      const otherUnits = stock.filter((p) => convertTo(dim, 1, p.unit, item.name) === null);
+      const otherUnits = stock.filter((p) => p.quantity > 0 && convertTo(dim, 1, p.unit, item.name) === null);
       result.push({
         name: item.name,
         ...friendly(dim, toBuy),

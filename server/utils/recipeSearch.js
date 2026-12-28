@@ -1,7 +1,7 @@
 const cache = require('./cache');
 const { consumeUsage, refundUsage, limitReached } = require('../middleware/plan');
 const { searchRecipes } = require('./spoonacular');
-const { expiresSoon } = require('./matching');
+const { expiresSoon, isExpired } = require('./matching');
 
 const EXPIRING_RESULTS = 8;
 const EXPIRING_WAIT_MS = 3000;//after that finishes in the background and lands in the cache
@@ -23,7 +23,7 @@ function searchKey(names, expiring, prefs) {
 }
 
 async function candidateRecipes(user, pantryItems) {
-  const names = uniqueNames(pantryItems);
+  const names = uniqueNames(pantryItems.filter((i) => !isExpired(i)));
   const expiring = uniqueNames(pantryItems.filter((i) => expiresSoon(i)));
   const prefs = user.preferences ?? {};
   const key = searchKey(names, expiring, prefs);

@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import InputField from '../components/InputField';
 
 export default function Login() {
-  const { login, isAuthLoading } = useAuth();
+  const { login, isAuthLoading, sessionExpired } = useAuth();
   const { state } = useLocation();
 
   const [form, setForm] = useState({ email: '', password: '' });
@@ -43,6 +43,10 @@ export default function Login() {
           <h1 className="text-2xl font-bold text-gray-100">Welcome back</h1>
           <p className="mt-1 text-sm text-gray-500">Sign in to your pantry</p>
         </div>
+
+        {sessionExpired && !serverError && (
+          <div className="mb-4 rounded-lg bg-yellow-500/10 p-3 text-sm text-yellow-500">Your session has expired. Sign in again to continue.</div>
+        )}
 
         {serverError && (
           <div className="mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">{serverError}</div>

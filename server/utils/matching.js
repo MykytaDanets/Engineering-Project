@@ -1,4 +1,4 @@
-const { levenshtein, singular } = require('./text');
+const { sameIngredient } = require('./ingredients');
 const { toBase, convertTo, display, roundForUnit, round } = require('./units');
 
 const STAPLES = ['water', 'salt', 'pepper', 'black pepper', 'salt and pepper', 'ice', 'ice cubes'];
@@ -7,31 +7,24 @@ const EXPIRY_BONUS = 25;//score points per expiring item a recipe uses
 const UNKNOWN_COVERAGE = 0.75;//have it in the pantry, but units are not matchable and can't be compared (1 pcs cheese vs 200 g)
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const lastWord = (s) => singular(s.split(/\s+/).pop());
-
-function ingredientMatches(ingredientName, pantryName) {
-  const ingredient = singular(ingredientName);
-  const pantry = singular(pantryName);
-  if (ingredient === pantry) return true;
-
-  const a = lastWord(ingredientName);
-  const b = lastWord(pantryName);
-  if (a === pantry || b === ingredient || a === b) return true;
-
-  return a.length >= 5 && b.length >= 5 && levenshtein(a, b) <= 1;
-}
-
 const isStaple = (name) => STAPLES.includes(name.toLowerCase().trim());
 
-function expiresSoon(item, now = new Date()) {
-  if (!item.expiryDate) return false;
+//negative = expired, Infinity = no date
+function daysLeft(item, now = new Date()) {
+  if (!item.expiryDate) return Infinity;
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-  const daysLeft = Math.floor((new Date(item.expiryDate).getTime() - today) / DAY_MS);
-  return daysLeft >= 0 && daysLeft <= EXPIRY_DAYS;
+  return Math.floor((new Date(item.expiryDate).getTime() - today) / DAY_MS);
+}
+
+const isExpired = (item) => daysLeft(item) < 0;
+
+function expiresSoon(item) {
+  const days = daysLeft(item);
+  return days >= 0 && days <= EXPIRY_DAYS;
 }
 
 function pantryFor(ingredientName, pantryItems) {
-  return pantryItems.filter((p) => ingredientMatches(ingredientName, p.name));
+  return pantryItems.filter((p) => sameIngredient(ingredientName, p.name));
 }
 
 function coverage(ingredient, items) {
@@ -78,6 +71,7 @@ function scoreRecipe(recipe, pantryItems) {
 }
 
 function rankRecipes(recipes, pantryItems) {
+  const usable = pantryItems.filter((p) => !isExpired(p));
   return recipes
     .map((r) => ({
       id: r.id,
@@ -85,7 +79,7 @@ function rankRecipes(recipes, pantryItems) {
       image: r.image,
       servings: r.servings,
       readyInMinutes: r.readyInMinutes,
-      ...scoreRecipe(r, pantryItems),
+      ...scoreRecipe(r, usable),
     }))
     .sort((a, b) => b.score - a.score);
 }
@@ -101,13 +95,15 @@ function cookRecipe(recipe, servings, pantry) {
     if (need.dim === 'count') need.value = Math.ceil(need.value);
 
     const inDim = (p) => convertTo(need.dim, p.quantity, p.unit, ingredient.name);
-    const items = pantryFor(ingredient.name, pantry.items)
+    const stock = pantryFor(ingredient.name, pantry.items);
+    const fresh = stock.filter((p) => !isExpired(p));
+    const items = fresh
       .filter((p) => inDim(p) !== null)
       .sort((a, b) => (a.expiryDate?.getTime() ?? Infinity) - (b.expiryDate?.getTime() ?? Infinity));
 
     if (!items.length) {
-      const inPantry = pantryFor(ingredient.name, pantry.items).length > 0;
-      skipped.push({ name: ingredient.name, reason: inPantry ? "units don't match – update it by hand" : 'not in pantry' });
+      const reason = fresh.length ? "units don't match – update it by hand" : stock.length ? 'expired – remove it from your pantry' : 'not in pantry';
+      skipped.push({ name: ingredient.name, reason });
       continue;
     }
 
@@ -142,4 +138,4 @@ function mergeUsed(used) {
   return [...merged.values()];
 }
 
-module.exports = { isStaple, pantryFor, expiresSoon, rankRecipes, cookRecipe };
+module.exports = { isStaple, pantryFor, isExpired, expiresSoon, rankRecipes, cookRecipe };

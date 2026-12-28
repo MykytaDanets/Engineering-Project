@@ -121,6 +121,10 @@ export default function Pantry() {
           <p className="text-sm text-red-400 text-center py-8">Failed to load pantry. Check your connection.</p>
         )}
 
+        {deleteMutation.isError && (
+          <p className="text-sm text-red-400">{deleteMutation.error?.response?.data?.message || 'Failed to remove the item'}</p>
+        )}
+
         <ExpiryAlert items={items} readOnly={!online} />
 
         {pending.length > 0 && (
@@ -169,6 +173,9 @@ export default function Pantry() {
                         onCancel={() => setEditingItem(null)}
                         loading={editMutation.isPending}
                       />
+                      {editMutation.isError && (
+                        <p className="mt-2 text-xs text-red-400">{editMutation.error?.response?.data?.message || 'Failed to save changes'}</p>
+                      )}
                     </div>
                   ) : (
                     <div className="flex items-center justify-between gap-3 rounded-xl bg-gray-900 border border-gray-800 px-4 py-3 hover:border-gray-700 transition">
@@ -179,7 +186,7 @@ export default function Pantry() {
                       </div>
                       {online && <div className="flex shrink-0 gap-2">
                         <button
-                          onClick={() => { setShowAdd(false); setEditingItem(item); }}
+                          onClick={() => { setShowAdd(false); editMutation.reset(); setEditingItem(item); }}
                           className="rounded-lg px-3 py-1.5 text-xs font-medium text-gray-400 border border-gray-700 hover:bg-gray-800 transition"
                         >
                           Edit

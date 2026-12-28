@@ -5,7 +5,7 @@ const authMiddleware = require('../middleware/auth');
 const { requirePremium } = require('../middleware/plan');
 const { notifyChange } = require('../utils/realtime');
 const { candidateRecipes, LimitError } = require('../utils/recipeSearch');
-const { rankRecipes } = require('../utils/matching');
+const { rankRecipes, isExpired } = require('../utils/matching');
 const { spoonacularError } = require('../utils/spoonacular');
 const { weekStart } = require('../utils/week');
 const { DIETS, INTOLERANCES } = require('../config/diets');
@@ -150,7 +150,7 @@ router.post('/autofill', async (req, res) => {
   try {
     const pantry = await Pantry.findOne({ userId: req.dataId });
     const items = pantry?.items ?? [];
-    if (!items.length) return res.status(400).json({ message: 'Add ingredients to your pantry first.' });
+    if (items.every(isExpired)) return res.status(400).json({ message: 'Add fresh ingredients to your pantry first.' });
 
     const plan = await findPlan(req.dataId, week);
     const emptyDays = [0, 1, 2, 3, 4, 5, 6].filter((d) => perDay(plan, d) === 0);

@@ -5,7 +5,7 @@ const { loadScope } = require('../middleware/plan');
 const { notifyChange } = require('../utils/realtime');
 const { getRecipe, spoonacularError } = require('../utils/spoonacular');
 const { candidateRecipes, LimitError } = require('../utils/recipeSearch');
-const { rankRecipes, cookRecipe } = require('../utils/matching');
+const { rankRecipes, cookRecipe, isExpired } = require('../utils/matching');
 const { pickSponsored, count } = require('../utils/promo');
 const { PARTNERS } = require('../config/promo');
 
@@ -33,6 +33,9 @@ router.get('/', async (req, res) => {
     const items = pantry?.items ?? [];
     if (items.length === 0) {
       return res.json({ recipes: [], message: 'Add ingredients to your pantry first.' });
+    }
+    if (items.every(isExpired)) {
+      return res.json({ recipes: [], message: 'Everything in your pantry has expired. Add something fresh first.' });
     }
 
     const { recipes, fromCache, partial } = await candidateRecipes(req.user, items);

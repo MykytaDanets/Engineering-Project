@@ -13,6 +13,12 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+//an old request can fail after a new login, so the token has to be the current one
+function isSessionExpired(err) {
+  const token = localStorage.getItem('token');
+  return err.response?.status === 401 && Boolean(token) && err.config?.headers?.Authorization === `Bearer ${token}`;
+}
+
 api.interceptors.response.use(
   (res) => {
     setReachable(true);
@@ -20,6 +26,7 @@ api.interceptors.response.use(
   },
   (err) => {
     if (err.code !== 'ERR_CANCELED') setReachable(!isUnreachable(err));
+    if (isSessionExpired(err)) window.dispatchEvent(new Event('session-expired'));
     return Promise.reject(err);
   }
 );

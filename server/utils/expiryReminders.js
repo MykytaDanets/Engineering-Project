@@ -72,6 +72,31 @@ function buildEmail(user, due, recipes) {
   return { subject, text, html };
 }
 
+//only touches the flag, so it can't clash with someone editing the pantry
+function setReminded(pantryId, due, reminded) {
+  return Pantry.updateOne(
+    { _id: pantryId },
+    { $set: { 'items.$[item].reminded': reminded } },
+    { arrayFilters: [{ 'item._id': { $in: due.map((d) => d.id) } }] }
+  );
+}
+
+async function sendToAll(users, due, recipes, stats) {
+  let sent = 0;
+  for (const user of users) {
+    try {
+      await sendEmail({ to: user.email, ...buildEmail(user, due, recipes) });
+      sent++;
+      stats.emails++;
+    } catch (err) {
+      stats.failed++;
+      console.error(`Expiry email to user ${user._id} failed:`, err.message);
+    }
+    if (!stats.dryRun) await wait(SEND_GAP_MS);
+  }
+  return sent;
+}
+
 async function sendExpiryReminders(now = new Date()) {
   const today = startOfUtcDay(now);
   const from = new Date(today);
@@ -86,15 +111,17 @@ async function sendExpiryReminders(now = new Date()) {
 
   let searchesLeft = dryRun ? 0 : MAX_SEARCHES;
 
-  for (const pantry of pantries) {
+  async function remindPantry(pantry) {
+    const users = await recipientsFor(pantry.userId);
+    if (!users.length) return;
+
     const due = pantry.items
       .filter((i) => i.expiryDate >= from && i.expiryDate < to && !i.reminded)
-      .map((i) => ({ item: i, name: i.name, days: Math.round((startOfUtcDay(i.expiryDate) - today) / DAY_MS) }))
+      .map((i) => ({ id: i._id, name: i.name, days: Math.round((startOfUtcDay(i.expiryDate) - today) / DAY_MS) }))
       .sort((a, b) => a.days - b.days);
 
-    const users = await recipientsFor(pantry.userId);
     let recipes = [];
-    if (users.length && searchesLeft > 0) {
+    if (searchesLeft > 0) {
       searchesLeft--;
       try {
         recipes = await recipesFor(due, pantry.items, users);
@@ -104,23 +131,21 @@ async function sendExpiryReminders(now = new Date()) {
       }
     }
 
-    let sent = 0;
-    for (const user of users) {
-      try {
-        await sendEmail({ to: user.email, ...buildEmail(user, due, recipes) });
-        sent++;
-        stats.emails++;
-      } catch (err) {
-        stats.failed++;
-        console.error(`Expiry email to user ${user._id} failed:`, err.message);
-      }
-      if (!dryRun) await wait(SEND_GAP_MS);
-    }
+    //marked before sending: if the job dies here, a missed email is better than the same one twice
+    if (!dryRun) await setReminded(pantry._id, due, true);
+    const sent = await sendToAll(users, due, recipes, stats);
+    if (dryRun) return;
+    if (sent) stats.items += due.length;
+    else await setReminded(pantry._id, due, false);
+  }
 
-    if (dryRun || (users.length && !sent)) continue;
-    due.forEach((d) => { d.item.reminded = true; });
-    stats.items += due.length;
-    await pantry.save();
+  for (const pantry of pantries) {
+    try {
+      await remindPantry(pantry);
+    } catch (err) {
+      stats.failed++;
+      console.error(`Expiry reminder for pantry ${pantry._id} failed:`, err.message);
+    }
   }
 
   return stats;

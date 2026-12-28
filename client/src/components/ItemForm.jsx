@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { CATEGORIES, UNITS } from '../constants';
 
 const EMPTY = { name: '', quantity: '', unit: 'pcs', category: CATEGORIES[0], expiryDate: '' };
@@ -8,11 +8,6 @@ const inputBase = 'rounded-lg border bg-gray-800 px-3 py-2 text-sm text-gray-100
 export default function ItemForm({ initial, onSubmit, onCancel, loading }) {
   const [form, setForm] = useState(initial ?? EMPTY);
   const [errors, setErrors] = useState({});
-
-  useEffect(() => {
-    setForm(initial ?? EMPTY);
-    setErrors({});
-  }, [initial]);
 
   function validate() {
     const validationErrors = {};
