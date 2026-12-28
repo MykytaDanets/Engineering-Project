@@ -3,8 +3,8 @@ const Household = require('../models/Household');
 const Pantry = require('../models/Pantry');
 const ShoppingList = require('../models/ShoppingList');
 const MealPlan = require('../models/MealPlan');
-const StoreDictionary = require('../models/StoreDictionary');
 const stripe = require('./stripe');
+const { exportCorrections, deleteCorrections } = require('./storeDictionary');
 const { deleteData, removeMember } = require('./household');
 const { disconnectUser } = require('./realtime');
 
@@ -36,7 +36,7 @@ async function exportData(userId) {
       members: household.members.length,
       ...(await groceryData(household._id)),
     },
-    receiptCorrections: await StoreDictionary.find({ updatedBy: userId }).select('-_id store text name category updatedAt').lean(),
+    receiptCorrections: await exportCorrections(userId),
   };
 }
 
@@ -56,7 +56,7 @@ async function deleteAccount(user) {
   const household = user.householdId ? await Household.findById(user.householdId) : null;
   if (household) await removeMember(household, user._id);
   await deleteData(user._id);
-  await StoreDictionary.updateMany({ updatedBy: user._id }, { $unset: { updatedBy: 1 } });
+  await deleteCorrections(user._id);
   await User.deleteOne({ _id: user._id });
   disconnectUser(user._id);
 }

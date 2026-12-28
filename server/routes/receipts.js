@@ -66,7 +66,8 @@ router.post('/scan', limits.scan, uploadPhoto, async (req, res) => {
   }
 
   try {
-    res.json({ ...(await prepareReceipt(receipt)), basic: !useAi });
+    const people = [user._id, ...(req.household?.members.map((m) => m.userId) ?? [])];
+    res.json({ ...(await prepareReceipt(receipt, people)), basic: !useAi });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

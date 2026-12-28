@@ -17,7 +17,7 @@ My engineering project: a web app that keeps track of what is in your kitchen an
 ## Features
 
 - **Pantry** - ingredients with quantities, categories and expiry dates
-- **Receipt scanning** - photograph a receipt, check the recognised products and add them all at once. Corrections are remembered per store
+- **Receipt scanning** - photograph a receipt, check the recognised products and add them all at once. Your corrections are remembered per store
 - **Recipe matching** - recipes ranked by the quantities you have and by what expires soon. "Cook this" subtracts the ingredients from the pantry
 - **Meal planner** - drag recipes onto days or let the app fill the week, with diets and intolerances
 - **Shopping list** - made from the plan, minus what is already in the pantry, grouped by aisle
@@ -102,6 +102,14 @@ To receive Stripe webhooks locally, install the [Stripe CLI](https://docs.stripe
 ```bash
 stripe listen --forward-to localhost:5000/api/billing/webhook --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.payment_failed,invoice.paid
 ```
+
+### 4. Tests
+
+```bash
+cd server && npm test
+```
+
+They need no database or API keys.
 
 ---
 

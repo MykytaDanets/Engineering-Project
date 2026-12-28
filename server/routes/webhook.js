@@ -3,41 +3,9 @@ const User = require('../models/User');
 const ProcessedEvent = require('../models/ProcessedEvent');
 const stripe = require('../utils/stripe');
 const { sendPaymentFailed } = require('../utils/notifications');
-const { GRACE_DAYS } = require('../config/plans');
+const { graceEnd, findUser, syncSubscription } = require('../utils/subscriptions');
 
 const router = express.Router();
-
-const graceEnd = () => new Date(Date.now() + GRACE_DAYS * 24 * 60 * 60 * 1000);
-
-async function findUser(customerId, userId) {
-  const user = await User.findOne({ stripeCustomerId: customerId });
-  if (user) return user;
-  return userId ? User.findById(userId) : null;
-}
-
-async function syncSubscription(subscriptionId) {
-  const sub = await stripe().subscriptions.retrieve(subscriptionId);
-  const user = await findUser(sub.customer, sub.metadata?.userId);
-  if (!user) return;
-
-  const periodEnd = sub.items?.data?.[0]?.current_period_end ?? sub.current_period_end;
-
-  user.stripeCustomerId = sub.customer;
-  user.stripeSubscriptionId = sub.id;
-  user.subscriptionStatus = sub.status;
-  user.currentPeriodEnd = periodEnd ? new Date(periodEnd * 1000) : null;
-  user.cancelAtPeriodEnd = Boolean(sub.cancel_at_period_end || sub.cancel_at);
-
-  if (sub.status === 'active' || sub.status === 'trialing') {
-    user.graceUntil = null;
-  } else if (sub.status === 'past_due' && !user.graceUntil) {
-    user.graceUntil = graceEnd();
-  } else if (sub.status === 'canceled' || sub.status === 'unpaid') {
-    user.graceUntil = null;
-  }
-
-  await user.save();
-}
 
 //Stripe retries a failed payment several times, one email per invoice is enough
 async function emailPaymentFailed(userId, invoiceId) {

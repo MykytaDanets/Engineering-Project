@@ -1,6 +1,7 @@
 const StoreDictionary = require('../models/StoreDictionary');
 const { readReceiptWithAi } = require('./receiptAi');
 const { readReceiptWithOcr } = require('./receiptOcr');
+const { resolveEntry, saveCorrections } = require('./storeDictionary');
 const { levenshtein } = require('./text');
 
 const TOTAL_TOLERANCE = 0.02;
@@ -43,11 +44,12 @@ function closestEntry(text, entries) {
   return ratio <= FUZZY_RATIO && clearWinner ? best.entry : null;
 }
 
-async function applyDictionary(store, lines) {
+async function applyDictionary(store, lines, people) {
   if (!store) return lines;
   const needsFuzzy = lines.some((l) => l.source === 'ocr');
   const query = needsFuzzy ? { store } : { store, text: { $in: lines.map((l) => normalizeText(l.text)) } };
-  const entries = await StoreDictionary.find(query).limit(MAX_ENTRIES).lean();
+  const found = await StoreDictionary.find(query).limit(MAX_ENTRIES).lean();
+  const entries = found.map((e) => resolveEntry(e, people)).filter(Boolean);
   const known = new Map(entries.map((e) => [e.text, e]));
 
   return lines.map((line) => {
@@ -69,9 +71,9 @@ function lineWarnings(line, total) {
   return warnings;
 }
 
-async function prepareReceipt(receipt) {
+async function prepareReceipt(receipt, people) {
   const store = normalizeStore(receipt.store);
-  const lines = await applyDictionary(store, receipt.lines);
+  const lines = await applyDictionary(store, receipt.lines, people);
 
   const linesSum = round(lines.reduce((sum, l) => sum + (Number(l.price) || 0), 0));
   const total = round(receipt.total || 0);
@@ -103,16 +105,10 @@ async function prepareReceipt(receipt) {
 
 async function learnCorrections(store, items, userId) {
   const key = normalizeStore(store);
-  const corrections = items.filter((i) => i.corrected && i.text);
+  const corrections = items.filter((i) => i.corrected && normalizeText(i.text));
   if (!key || !corrections.length) return 0;
 
-  await StoreDictionary.bulkWrite(corrections.map((i) => ({
-    updateOne: {
-      filter: { store: key, text: normalizeText(i.text) },
-      update: { $set: { name: i.name, category: i.category, updatedBy: userId }, $inc: { uses: 1 } },
-      upsert: true,
-    },
-  })));
+  await saveCorrections(key, corrections.map((i) => ({ text: normalizeText(i.text), name: i.name.trim(), category: i.category })), userId);
   return corrections.length;
 }
 

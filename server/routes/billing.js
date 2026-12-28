@@ -3,6 +3,7 @@ const User = require('../models/User');
 const authMiddleware = require('../middleware/auth');
 const stripe = require('../utils/stripe');
 const { isPremium, planSummary } = require('../utils/plan');
+const { liveSubscription, closeOpenCheckouts, syncSubscription } = require('../utils/subscriptions');
 const { loadUser } = require('../middleware/plan');
 
 const router = express.Router();
@@ -44,10 +45,21 @@ router.post('/checkout', async (req, res) => {
         email: user.email,
         name: user.name,
         metadata: { userId: user._id.toString() },
-      });
+      }, { idempotencyKey: `customer-${user._id}` });//two clicks at once get the same customer
       user.stripeCustomerId = customer.id;
       await user.save();
     }
+
+    const existing = await liveSubscription(user.stripeCustomerId);
+    if (existing) {
+      await syncSubscription(existing.id);//in case its webhook got lost
+      return res.status(409).json({
+        message: ['active', 'trialing'].includes(existing.status)
+          ? 'You already have a subscription. Refresh the page to see it.'
+          : 'Your last payment failed. Update your card under "Billing history" to get Premium back.',
+      });
+    }
+    await closeOpenCheckouts(user.stripeCustomerId);
 
     const session = await stripe().checkout.sessions.create({
       mode: 'subscription',
