@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { resendVerification } from '../api/account';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 
 export default function VerifyEmailNotice() {
   const { user } = useAuth();

@@ -6,7 +6,7 @@ import NavBar from '../components/NavBar';
 import ItemForm from '../components/ItemForm';
 import ExpiryAlert from '../components/ExpiryAlert';
 import AdSlot from '../components/AdSlot';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { useOnline } from '../hooks/useOnline';
 import { getPantryItems, addPantryItem, updatePantryItem, deletePantryItem } from '../api/pantry';
 import { cachedFetch } from '../offline/cache';

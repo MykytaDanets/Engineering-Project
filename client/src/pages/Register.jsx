@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import InputField from '../components/InputField';
 
 export default function Register() {
@@ -102,6 +102,10 @@ export default function Register() {
             {isAuthLoading ? 'Creating account…' : 'Create account'}
           </button>
         </form>
+
+        <p className="mt-4 text-center text-xs text-gray-500">
+          What we store and who gets it: <Link to="/privacy" className="underline">privacy</Link>.
+        </p>
 
         <p className="mt-6 text-center text-sm text-gray-500">
           Already have an account?{' '}

@@ -9,8 +9,10 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import VerifyEmail from './pages/VerifyEmail';
 import NotFound from './pages/NotFound';
+import Privacy from './pages/Privacy';
 import Household from './pages/Household';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './hooks/useAuth';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Pantry from './pages/Pantry';
@@ -93,6 +95,7 @@ export default function App() {
                 path="/billing/success"
                 element={<ProtectedRoute><BillingSuccess /></ProtectedRoute>}
               />
+              <Route path="/privacy" element={<Privacy />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>

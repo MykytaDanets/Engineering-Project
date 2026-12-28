@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import NavBar from '../components/NavBar';
 import PremiumGate from '../components/PremiumGate';
 import BoughtReview from '../components/BoughtReview';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { useShoppingList } from '../hooks/useShoppingList';
 import { MANUAL_AISLE, objectId, refreshFromPlan } from '../offline/shopping';
 import { isUnreachable } from '../api/connection';

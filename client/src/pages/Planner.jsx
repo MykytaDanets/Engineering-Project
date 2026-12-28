@@ -10,7 +10,7 @@ import RecipeModal from '../components/RecipeModal';
 import { SuggestionCard, DragPreview } from '../components/MealCard';
 import { getPlan, addPlanEntry, updatePlanEntry, deletePlanEntry, autofillPlan } from '../api/planner';
 import { refreshFromPlan } from '../offline/shopping';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { getRecipes } from '../api/recipes';
 import { mondayOf, addDays, shortDate } from '../utils/week';
 import { ONE_HOUR } from '../constants';

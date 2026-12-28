@@ -150,7 +150,7 @@ export default function ScanReceipt() {
             {scan.isError && (
               <p className="text-sm text-red-400">{errorText(scan.error, 'Could not read the receipt.')}</p>
             )}
-            <p className="text-xs text-gray-500">The photo is only used to read the receipt and is deleted straight away.</p>
+            <p className="text-xs text-gray-500">We never save the photo. For AI scans it is sent to Google to be read. <Link to="/privacy" className="underline">Privacy</Link></p>
           </div>
         )}
 

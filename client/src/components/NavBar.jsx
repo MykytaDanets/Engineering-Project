@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { usePlan } from '../hooks/usePlan';
 import { useOnline } from '../hooks/useOnline';
 import VerifyEmailNotice from './VerifyEmailNotice';

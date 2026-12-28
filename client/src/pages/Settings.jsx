@@ -90,6 +90,7 @@ export default function Settings() {
         <ChangePassword online={online} />
         <ExportData online={online} />
         <DeleteAccount online={online} />
+        <p className="text-center text-sm"><Link to="/privacy" className="text-gray-500 hover:underline">Privacy</Link></p>
       </main>
     </div>
   );

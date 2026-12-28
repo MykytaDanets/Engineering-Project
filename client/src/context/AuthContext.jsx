@@ -1,9 +1,8 @@
-import { createContext, useContext, useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import api from '../api/axios';
+import { AuthContext } from '../hooks/useAuth';
 import { queryClient } from '../queryClient';
 import { clearOfflineData } from '../offline/db';
-
-const AuthContext = createContext(null);
 
 function clearSession() {
   localStorage.removeItem('token');
@@ -81,10 +80,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
-  return ctx;
 }

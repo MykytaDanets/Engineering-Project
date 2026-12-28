@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { connectSocket, disconnectSocket } from '../api/socket';
 import { pantryChanged } from '../queryClient';
 import { syncShopping } from '../offline/shopping';

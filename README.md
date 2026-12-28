@@ -109,7 +109,7 @@ stripe listen --forward-to localhost:5000/api/billing/webhook --events checkout.
 cd server && npm test
 ```
 
-They need no database or API keys.
+They need no database or API keys. The route tests use an in-memory MongoDB, which is downloaded on the first run. GitHub runs the tests, the client lint and the build on every push.
 
 ---
 
@@ -119,6 +119,13 @@ They need no database or API keys.
 - **Render:** root directory `server`, start command `npm start`, the variables above with `CLIENT_URL` set to the frontend address
 - **Stripe:** a webhook for the events above to `https://<backend>/api/billing/webhook`
 - **GitHub Actions:** secrets `API_URL` (backend address) and `JOB_SECRET` (same value as on Render). [The workflow](.github/workflows/expiry-reminders.yml) sends the expiry reminders every day at 06:00 UTC
+
+---
+
+## Documentation
+
+- [Requirements](docs/requirements.md) - what the app does, how each part is checked, differences from the brief
+- [Architecture](docs/architecture.md) - structure, data model, main flows, security and decisions, with [diagrams](docs/diagrams)
 
 ---
 

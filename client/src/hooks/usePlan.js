@@ -1,6 +1,6 @@
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { getPlanStatus, createCheckout, createPortal } from '../api/billing';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from './useAuth';
 import { cachedFetch } from '../offline/cache';
 
 export function usePlan(options = {}) {

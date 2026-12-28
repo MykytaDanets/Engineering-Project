@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { useOnline } from '../hooks/useOnline';
 import { db } from '../offline/db';
 import { syncShopping } from '../offline/shopping';
