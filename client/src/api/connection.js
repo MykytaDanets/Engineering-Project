@@ -6,8 +6,7 @@ let probe = null;
 const listeners = new Set();
 
 // no response, or a proxy/gateway error page instead of JSON
-export const isUnreachable = (err) =>
-  err?.code !== 'ERR_CANCELED' && (!err?.response || typeof err.response.data !== 'object');
+export const isUnreachable = (err) => err?.code !== 'ERR_CANCELED' && (!err?.response || typeof err.response.data !== 'object');
 
 export const isReachable = () => reachable;
 

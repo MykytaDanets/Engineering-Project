@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 //daily totals only, no user ids
 const promoStatSchema = new mongoose.Schema({
-  day: { type: String, required: true },//YYYY-MM-DD
+  day: { type: String, required: true }, //YYYY-MM-DD
   kind: { type: String, enum: ['sponsored', 'partner'], required: true },
   targetId: { type: String, required: true },
   views: { type: Number, default: 0 },

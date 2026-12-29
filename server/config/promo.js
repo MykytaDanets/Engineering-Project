@@ -1,5 +1,9 @@
 const ingredient = (name, amount, unit, aisle) => ({
-  name, amount, unit, aisle, original: [amount, unit, name].filter(Boolean).join(' '),
+  name,
+  amount,
+  unit,
+  aisle,
+  original: [amount, unit, name].filter(Boolean).join(' '),
 });
 
 //demo sponsors, replace with real ones before launch
@@ -17,7 +21,8 @@ const SPONSORED_RECIPES = [
     readyInMinutes: 20,
     sourceUrl: null,
     summary: 'A quick pasta with a creamy tomato sauce, ready in the time it takes to boil the water.',
-    instructions: 'Boil the pasta in salted water.\nFry the chopped onion and garlic in olive oil until soft.\nAdd the tomatoes and simmer for 10 minutes.\nStir in the cream, then the drained pasta. Top with cheese.',
+    instructions:
+      'Boil the pasta in salted water.\nFry the chopped onion and garlic in olive oil until soft.\nAdd the tomatoes and simmer for 10 minutes.\nStir in the cream, then the drained pasta. Top with cheese.',
     ingredients: [
       ingredient('pasta', 200, 'g', 'Pasta and Rice'),
       ingredient('tomato', 3, '', 'Produce'),
@@ -40,7 +45,8 @@ const SPONSORED_RECIPES = [
     readyInMinutes: 30,
     sourceUrl: null,
     summary: 'Rice cooked in one pan with whatever vegetables need using up.',
-    instructions: 'Fry the chopped onion, carrot and pepper in oil for 5 minutes.\nAdd the rice and stir for a minute.\nPour in 600 ml of water, cover and simmer for 18 minutes.\nRest for 5 minutes and season.',
+    instructions:
+      'Fry the chopped onion, carrot and pepper in oil for 5 minutes.\nAdd the rice and stir for a minute.\nPour in 600 ml of water, cover and simmer for 18 minutes.\nRest for 5 minutes and season.',
     ingredients: [
       ingredient('rice', 300, 'g', 'Pasta and Rice'),
       ingredient('onion', 1, '', 'Produce'),

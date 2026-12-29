@@ -22,13 +22,17 @@ async function subscriber(status = 'active') {
 }
 
 const planOf = async (user) => (await user.get('/billing/status')).body.plan;
-const openPages = (customer) => [...stripe.state.sessions.values()].filter((s) => s.customer === customer && s.status === 'open').length;
+const openPages = (customer) =>
+  [...stripe.state.sessions.values()].filter((s) => s.customer === customer && s.status === 'open').length;
 
 describe('checkout', () => {
   test('two clicks at once get one customer', async () => {
     const user = await newUser();
     const results = await Promise.all([user.post('/billing/checkout'), user.post('/billing/checkout')]);
-    assert.deepEqual(results.map((r) => r.status), [200, 200]);
+    assert.deepEqual(
+      results.map((r) => r.status),
+      [200, 200],
+    );
     assert.equal([...stripe.state.customers.values()].filter((c) => c.email === user.email).length, 1);
   });
 
@@ -119,7 +123,11 @@ describe('webhook', () => {
   test('a failed first payment gives nothing', async () => {
     const user = await newUser();
     await user.post('/billing/checkout');
-    await send('invoice.payment_failed', { id: 'in_2', customer: (await user.load()).stripeCustomerId, billing_reason: 'subscription_create' });
+    await send('invoice.payment_failed', {
+      id: 'in_2',
+      customer: (await user.load()).stripeCustomerId,
+      billing_reason: 'subscription_create',
+    });
     assert.equal(await planOf(user), 'free');
   });
 

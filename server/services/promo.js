@@ -33,10 +33,11 @@ async function count(kind, targetId, field) {
 }
 
 //views and clicks per sponsored recipe and partner
-const promoStats = () => PromoStat.aggregate([
-  { $group: { _id: { kind: '$kind', id: '$targetId' }, views: { $sum: '$views' }, clicks: { $sum: '$clicks' } } },
-  { $project: { _id: 0, kind: '$_id.kind', id: '$_id.id', views: 1, clicks: 1 } },
-  { $sort: { kind: 1, clicks: -1 } },
-]);
+const promoStats = () =>
+  PromoStat.aggregate([
+    { $group: { _id: { kind: '$kind', id: '$targetId' }, views: { $sum: '$views' }, clicks: { $sum: '$clicks' } } },
+    { $project: { _id: 0, kind: '$_id.kind', id: '$_id.id', views: 1, clicks: 1 } },
+    { $sort: { kind: 1, clicks: -1 } },
+  ]);
 
 module.exports = { pickSponsored, targetUrl, count, promoStats };

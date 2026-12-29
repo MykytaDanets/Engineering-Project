@@ -7,10 +7,7 @@ import { scanReceipt, confirmReceipt } from '../api/receipts';
 import { resizeImage } from '../utils/resizeImage';
 import { pantryChanged } from '../queryClient';
 import { usePlan } from '../hooks/usePlan';
-
-function errorText(err, fallback) {
-  return err?.response?.data?.message || err?.message || fallback;
-}
+import { errorText } from '../utils/errorText';
 
 function toEditable(receipt) {
   return receipt.lines.map((line) => ({
@@ -118,44 +115,48 @@ export default function ScanReceipt() {
         {scansLeft === 0 && !receipt && (
           <div className="rounded-xl bg-gray-900 border border-gray-800 px-4 py-3 text-sm text-gray-400 flex flex-wrap items-center justify-between gap-3">
             <span>
-              You have used your {plan.limits.receipts} AI scans this month. You can keep scanning with basic reading – free
-              and unlimited, but less accurate.
+              You have used your {plan.limits.receipts} AI scans this month. You can keep scanning with basic reading – free and
+              unlimited, but less accurate.
             </span>
-            <Link to="/pricing" className="rounded-lg bg-green-800 px-4 py-2 text-sm font-semibold text-green-100 hover:bg-green-700 transition">
+            <Link to="/pricing" className="btn btn-primary">
               Get unlimited AI scans
             </Link>
           </div>
         )}
 
         {!receipt && !scan.isPending && (
-          <div className="rounded-2xl bg-gray-900 border border-gray-800 p-6 flex flex-col items-center gap-4 text-center">
+          <div className="card p-6 flex flex-col items-center gap-4 text-center">
             <p className="text-sm text-gray-400">Lay the receipt flat, in good light, with the whole receipt in the photo.</p>
             <div className="flex flex-wrap justify-center gap-2">
-              <button
-                onClick={() => cameraInput.current.click()}
-                className="rounded-lg bg-green-800 px-5 py-2.5 text-sm font-semibold text-green-100 hover:bg-green-700 transition"
-              >
+              <button onClick={() => cameraInput.current.click()} className="btn btn-primary btn-lg">
                 Take photo
               </button>
-              <button
-                onClick={() => galleryInput.current.click()}
-                className="rounded-lg border border-gray-700 px-5 py-2.5 text-sm text-gray-300 hover:bg-gray-800 transition"
-              >
+              <button onClick={() => galleryInput.current.click()} className="btn btn-secondary btn-lg">
                 Choose from gallery
               </button>
             </div>
-            <input ref={cameraInput} type="file" accept="image/*" capture="environment" onChange={handleFile} className="hidden" />
+            <input
+              ref={cameraInput}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handleFile}
+              className="hidden"
+            />
             <input ref={galleryInput} type="file" accept="image/*" onChange={handleFile} className="hidden" />
 
-            {scan.isError && (
-              <p className="text-sm text-red-400">{errorText(scan.error, 'Could not read the receipt.')}</p>
-            )}
-            <p className="text-xs text-gray-500">We never save the photo. For AI scans it is sent to Google to be read. <Link to="/privacy" className="underline">Privacy</Link></p>
+            {scan.isError && <p className="text-sm text-red-400">{errorText(scan.error, 'Could not read the receipt.')}</p>}
+            <p className="text-xs text-gray-500">
+              We never save the photo. For AI scans it is sent to Google to be read.{' '}
+              <Link to="/privacy" className="underline">
+                Privacy
+              </Link>
+            </p>
           </div>
         )}
 
         {scan.isPending && (
-          <div className="rounded-2xl bg-gray-900 border border-gray-800 p-10 text-center">
+          <div className="card p-10 text-center">
             <p className="font-medium text-gray-300">Reading your receipt…</p>
             <p className="text-sm mt-1 text-gray-500">This usually takes 5–20 seconds.</p>
           </div>
@@ -166,12 +167,7 @@ export default function ScanReceipt() {
             <div className="flex flex-wrap items-end gap-3">
               <div className="flex flex-col gap-1">
                 <label className="text-xs font-medium text-gray-400">Store</label>
-                <input
-                  value={store}
-                  onChange={(e) => setStore(e.target.value)}
-                  maxLength={80}
-                  className="rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-gray-100 outline-none focus:ring-2 focus:ring-green-700"
-                />
+                <input value={store} onChange={(e) => setStore(e.target.value)} maxLength={80} className="input" />
               </div>
               {receipt.date && <span className="pb-2 text-sm text-gray-500">{receipt.date}</span>}
               <span
@@ -199,22 +195,13 @@ export default function ScanReceipt() {
               ))}
             </div>
 
-            {confirm.isError && (
-              <p className="text-sm text-red-400">{errorText(confirm.error, 'Could not add the items.')}</p>
-            )}
+            {confirm.isError && <p className="text-sm text-red-400">{errorText(confirm.error, 'Could not add the items.')}</p>}
 
             <div className="flex flex-wrap gap-2">
-              <button
-                onClick={handleConfirm}
-                disabled={!selected || confirm.isPending}
-                className="rounded-lg bg-green-800 px-5 py-2.5 text-sm font-semibold text-green-100 hover:bg-green-700 disabled:opacity-50 transition"
-              >
+              <button onClick={handleConfirm} disabled={!selected || confirm.isPending} className="btn btn-primary btn-lg">
                 {confirm.isPending ? 'Adding…' : `Add ${selected} item${selected === 1 ? '' : 's'} to pantry`}
               </button>
-              <button
-                onClick={reset}
-                className="rounded-lg border border-gray-700 px-4 py-2 text-sm text-gray-400 hover:bg-gray-800 transition"
-              >
+              <button onClick={reset} className="btn btn-secondary">
                 Scan another
               </button>
             </div>

@@ -3,8 +3,8 @@ const { toBase, convertTo, display, roundForUnit, round } = require('./units');
 
 const STAPLES = ['water', 'salt', 'pepper', 'black pepper', 'salt and pepper', 'ice', 'ice cubes'];
 const EXPIRY_DAYS = 3;
-const EXPIRY_BONUS = 25;//score points per expiring item a recipe uses
-const UNKNOWN_COVERAGE = 0.75;//have it in the pantry, but units are not matchable and can't be compared (1 pcs cheese vs 200 g)
+const EXPIRY_BONUS = 25; //score points per expiring item a recipe uses
+const UNKNOWN_COVERAGE = 0.75; //have it in the pantry, but units are not matchable and can't be compared (1 pcs cheese vs 200 g)
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const isStaple = (name) => STAPLES.includes(name.toLowerCase().trim());
@@ -44,7 +44,10 @@ function coverage(ingredient, items) {
 }
 
 function scoreRecipe(recipe, pantryItems) {
-  const have = [], partial = [], missing = [], expiring = new Set();
+  const have = [],
+    partial = [],
+    missing = [],
+    expiring = new Set();
   let total = 0;
 
   for (const ingredient of recipe.ingredients) {
@@ -86,7 +89,9 @@ function rankRecipes(recipes, pantryItems) {
 
 function cookRecipe(recipe, servings, pantry) {
   const factor = servings / recipe.servings;
-  const used = [], skipped = [], removed = [];
+  const used = [],
+    skipped = [],
+    removed = [];
 
   for (const ingredient of recipe.ingredients) {
     if (isStaple(ingredient.name)) continue;
@@ -102,7 +107,11 @@ function cookRecipe(recipe, servings, pantry) {
       .sort((a, b) => (a.expiryDate?.getTime() ?? Infinity) - (b.expiryDate?.getTime() ?? Infinity));
 
     if (!items.length) {
-      const reason = fresh.length ? "units don't match – update it by hand" : stock.length ? 'expired – remove it from your pantry' : 'not in pantry';
+      const reason = fresh.length
+        ? "units don't match – update it by hand"
+        : stock.length
+          ? 'expired – remove it from your pantry'
+          : 'not in pantry';
       skipped.push({ name: ingredient.name, reason });
       continue;
     }
@@ -124,7 +133,11 @@ function cookRecipe(recipe, servings, pantry) {
   }
 
   pantry.items = pantry.items.filter((p) => p.quantity > 0);
-  return { used: mergeUsed(used), removed: [...new Set(removed)], skipped: [...new Map(skipped.map((s) => [s.name, s])).values()] };
+  return {
+    used: mergeUsed(used),
+    removed: [...new Set(removed)],
+    skipped: [...new Map(skipped.map((s) => [s.name, s])).values()],
+  };
 }
 
 function mergeUsed(used) {

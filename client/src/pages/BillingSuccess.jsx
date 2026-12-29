@@ -9,8 +9,7 @@ const GIVE_UP_MS = 30000;
 export default function BillingSuccess() {
   const [timedOut, setTimedOut] = useState(false);
   const { isPremium } = usePlan({
-    refetchInterval: (query) =>
-      query.state.data?.plan === 'premium' || timedOut ? false : POLL_MS,
+    refetchInterval: (query) => (query.state.data?.plan === 'premium' || timedOut ? false : POLL_MS),
   });
 
   useEffect(() => {
@@ -27,7 +26,7 @@ export default function BillingSuccess() {
           <>
             <h1 className="text-xl font-bold text-green-600">Welcome to Premium</h1>
             <p className="text-sm text-gray-400">All features are unlocked. Thank you for your support!</p>
-            <Link to="/pantry" className="rounded-lg bg-green-800 px-5 py-2.5 text-sm font-semibold text-green-100 hover:bg-green-700 transition">
+            <Link to="/pantry" className="btn btn-primary btn-lg">
               Go to my pantry
             </Link>
           </>

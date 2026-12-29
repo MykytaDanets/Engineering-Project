@@ -1,6 +1,12 @@
 const express = require('express');
 const authMiddleware = require('../middleware/auth');
-const { loadScope, requireHousehold, requireNoHousehold, requireHouseholdOwner, requireConfirmedEmail } = require('../middleware/access');
+const {
+  loadScope,
+  requireHousehold,
+  requireNoHousehold,
+  requireHouseholdOwner,
+  requireConfirmedEmail,
+} = require('../middleware/access');
 const households = require('../services/household');
 const { isPremium } = require('../utils/plan');
 const { ApiError } = require('../utils/apiError');

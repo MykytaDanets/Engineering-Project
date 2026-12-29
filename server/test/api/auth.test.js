@@ -17,7 +17,8 @@ describe('register and login', () => {
 
   test('refuses a used email, a short password and database operators', async () => {
     const user = await newUser();
-    const register = (change) => call('POST', '/auth/register', { body: { name: 'A', email: 'new@example.com', password: PASSWORD, ...change } });
+    const register = (change) =>
+      call('POST', '/auth/register', { body: { name: 'A', email: 'new@example.com', password: PASSWORD, ...change } });
     assert.equal((await register({ email: user.email })).status, 409);
     assert.equal((await register({ password: '123' })).status, 400);
     assert.equal((await register({ email: { $gt: '' } })).status, 400);
@@ -66,12 +67,18 @@ describe('own account', () => {
     const user = await newUser();
     const { body } = await user.get('/auth/me');
     assert.equal(body.user.email, user.email);
-    assert.deepEqual(['password', 'verifyToken', 'resetToken'].filter((key) => key in body.user), []);
+    assert.deepEqual(
+      ['password', 'verifyToken', 'resetToken'].filter((key) => key in body.user),
+      [],
+    );
   });
 
   test('only the reminder setting can be changed', async () => {
     const user = await newUser();
-    assert.equal((await user.patch('/auth/me', { emailReminders: false, subscriptionStatus: 'active' })).body.user.emailReminders, false);
+    assert.equal(
+      (await user.patch('/auth/me', { emailReminders: false, subscriptionStatus: 'active' })).body.user.emailReminders,
+      false,
+    );
     assert.equal((await user.load()).subscriptionStatus, 'none');
     assert.equal((await user.patch('/auth/me', { subscriptionStatus: 'active' })).status, 400);
   });
@@ -106,12 +113,18 @@ describe('passwords', () => {
     const user = await newUser();
     const [known, unknown] = [await forgot(user.email), await forgot('nobody@example.com')];
     assert.deepEqual([known.status, known.body], [unknown.status, unknown.body]);
-    assert.equal(mails.some((m) => m.to[0] === 'nobody@example.com'), false);
+    assert.equal(
+      mails.some((m) => m.to[0] === 'nobody@example.com'),
+      false,
+    );
   });
 
   test('changing it keeps this device and signs out the others', async () => {
     const user = await newUser();
-    assert.equal((await user.post('/auth/change-password', { currentPassword: 'wrong', newPassword: 'new-password' })).status, 403);
+    assert.equal(
+      (await user.post('/auth/change-password', { currentPassword: 'wrong', newPassword: 'new-password' })).status,
+      403,
+    );
     const res = await user.post('/auth/change-password', { currentPassword: PASSWORD, newPassword: 'new-password' });
     assert.equal((await call('GET', '/pantry', { token: res.body.token })).status, 200);
     assert.equal((await user.get('/pantry')).status, 401);

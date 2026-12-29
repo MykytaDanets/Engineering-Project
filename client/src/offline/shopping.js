@@ -3,10 +3,12 @@ import { getShoppingList, syncShoppingOps, generateShoppingList } from '../api/s
 import { pantryChanged } from '../queryClient';
 
 export const MANUAL_AISLE = 'Added by you';
-const MAX_SYNC_OPS = 500;//max operetions on the server
+const MAX_SYNC_OPS = 500; //max operetions on the server
 
 export function objectId() {
-  const time = Math.floor(Date.now() / 1000).toString(16).padStart(8, '0');
+  const time = Math.floor(Date.now() / 1000)
+    .toString(16)
+    .padStart(8, '0');
   const random = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
   return time + random;
 }
@@ -18,7 +20,10 @@ export function applyOp(list, op) {
       if (items.some((i) => i._id === op.item._id)) return list;
       return {
         ...list,
-        items: [...items, { aisle: MANUAL_AISLE, category: 'Other', checked: false, manual: true, recipes: [], note: '', ...op.item }],
+        items: [
+          ...items,
+          { aisle: MANUAL_AISLE, category: 'Other', checked: false, manual: true, recipes: [], note: '', ...op.item },
+        ],
       };
     case 'check':
       return { ...list, items: items.map((i) => (i._id === op.id ? { ...i, checked: op.checked } : i)) };
@@ -85,7 +90,7 @@ export function subscribeSyncStatus(listener) {
 }
 
 let running = null;
-let again = false;//sync requested while one was running
+let again = false; //sync requested while one was running
 
 export function syncShopping(userId) {
   if (running) {

@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 
 const SESSION_LENGTH = '7d';
 const PASSWORD_MIN = 6;
-const PASSWORD_MAX_BYTES = 72;//bcrypt ignores the rest
+const PASSWORD_MAX_BYTES = 72; //bcrypt ignores the rest
 
 //the version goes up when the password changes, which signs out every older token
 function signToken(user) {
@@ -13,7 +13,8 @@ function signToken(user) {
 const isCurrentToken = (user, decoded) => Boolean(user) && (user.tokenVersion ?? 0) === (decoded.version ?? 0);
 
 function passwordError(password) {
-  if (typeof password !== 'string' || password.length < PASSWORD_MIN) return `The password needs at least ${PASSWORD_MIN} characters`;
+  if (typeof password !== 'string' || password.length < PASSWORD_MIN)
+    return `The password needs at least ${PASSWORD_MIN} characters`;
   if (Buffer.byteLength(password) > PASSWORD_MAX_BYTES) return 'The password is too long';
   return null;
 }

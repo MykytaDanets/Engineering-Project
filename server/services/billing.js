@@ -52,7 +52,7 @@ async function syncSubscription(subscriptionId) {
       await stripe().subscriptions.cancel(sub.id);
       console.error(`Cancelled duplicate subscription ${sub.id} of user ${user._id}, refund its payment in Stripe`);
     }
-    return;//news about an old or duplicate subscription must not change Premium
+    return; //news about an old or duplicate subscription must not change Premium
   }
 
   const periodEnd = sub.items?.data?.[0]?.current_period_end ?? sub.current_period_end;
@@ -76,11 +76,14 @@ async function syncSubscription(subscriptionId) {
 
 async function ensureCustomer(user) {
   if (user.stripeCustomerId) return;
-  const customer = await stripe().customers.create({
-    email: user.email,
-    name: user.name,
-    metadata: { userId: user._id.toString() },
-  }, { idempotencyKey: `customer-${user._id}` });//two clicks at once get the same customer
+  const customer = await stripe().customers.create(
+    {
+      email: user.email,
+      name: user.name,
+      metadata: { userId: user._id.toString() },
+    },
+    { idempotencyKey: `customer-${user._id}` },
+  ); //two clicks at once get the same customer
   user.stripeCustomerId = customer.id;
   await user.save();
 }
@@ -88,10 +91,13 @@ async function ensureCustomer(user) {
 async function assertNoSubscription(user) {
   const existing = await liveSubscription(user.stripeCustomerId);
   if (!existing) return;
-  await syncSubscription(existing.id);//in case its webhook got lost
-  throw new ApiError(409, ['active', 'trialing'].includes(existing.status)
-    ? 'You already have a subscription. Refresh the page to see it.'
-    : 'Your last payment failed. Update your card under "Billing history" to get Premium back.');
+  await syncSubscription(existing.id); //in case its webhook got lost
+  throw new ApiError(
+    409,
+    ['active', 'trialing'].includes(existing.status)
+      ? 'You already have a subscription. Refresh the page to see it.'
+      : 'Your last payment failed. Update your card under "Billing history" to get Premium back.',
+  );
 }
 
 //returns the address of the Stripe page
@@ -143,7 +149,7 @@ async function emailPaymentFailed(userId, invoiceId) {
   const user = await User.findOneAndUpdate(
     { _id: userId, failedInvoiceId: { $ne: invoiceId } },
     { $set: { failedInvoiceId: invoiceId } },
-    { returnDocument: 'after' }
+    { returnDocument: 'after' },
   );
   if (!user) return;
   try {
@@ -171,7 +177,7 @@ async function handleEvent(event) {
       break;
 
     case 'invoice.payment_failed': {
-      if (obj.billing_reason === 'subscription_create') break;//first payment, there is no Premium to keep yet
+      if (obj.billing_reason === 'subscription_create') break; //first payment, there is no Premium to keep yet
       const user = await findUser(obj.customer);
       if (!user) break;
       if (!user.graceUntil) {

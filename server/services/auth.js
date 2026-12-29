@@ -9,7 +9,7 @@ const { disconnectUser } = require('./realtime');
 
 const SALT_ROUNDS = 10;
 const MAX_NAME = 80;
-const NO_USER_HASH = bcrypt.hashSync('no such user', SALT_ROUNDS);//so a missing account takes as long to check as a wrong password
+const NO_USER_HASH = bcrypt.hashSync('no such user', SALT_ROUNDS); //so a missing account takes as long to check as a wrong password
 
 const session = (user) => ({ token: signToken(user), user: { id: user._id, name: user.name, email: user.email } });
 
@@ -47,7 +47,7 @@ async function verifyEmail(token) {
   //the token stays valid until it expires, so opening the link twice is fine
   const user = await User.findOneAndUpdate(
     { 'verifyToken.hash': hashToken(token), 'verifyToken.expires': { $gt: new Date() } },
-    { $set: { emailVerified: true } }
+    { $set: { emailVerified: true } },
   );
   if (!user) throw new ApiError(400, 'This link has expired or was replaced by a newer one.');
 }
@@ -78,7 +78,7 @@ async function resetPassword({ token, password }) {
   const hashed = await bcrypt.hash(password, SALT_ROUNDS);
   const user = await User.findOneAndUpdate(
     { 'resetToken.hash': hashToken(token), 'resetToken.expires': { $gt: new Date() } },
-    { $set: { password: hashed, emailVerified: true }, $inc: { tokenVersion: 1 }, $unset: { resetToken: 1 } }
+    { $set: { password: hashed, emailVerified: true }, $inc: { tokenVersion: 1 }, $unset: { resetToken: 1 } },
   );
   if (!user) throw new ApiError(400, 'This link has expired or was already used. Ask for a new one.');
   disconnectUser(user._id);
@@ -97,10 +97,19 @@ async function changePassword(user, { currentPassword, newPassword }, socketId) 
   const updated = await User.findByIdAndUpdate(
     user._id,
     { $set: { password: await bcrypt.hash(newPassword, SALT_ROUNDS) }, $inc: { tokenVersion: 1 }, $unset: { resetToken: 1 } },
-    { returnDocument: 'after' }
+    { returnDocument: 'after' },
   );
   disconnectUser(user._id, socketId);
   return signToken(updated);
 }
 
-module.exports = { register, login, verifyEmail, resendVerification, forgotPassword, resetPassword, checkPassword, changePassword };
+module.exports = {
+  register,
+  login,
+  verifyEmail,
+  resendVerification,
+  forgotPassword,
+  resetPassword,
+  checkPassword,
+  changePassword,
+};

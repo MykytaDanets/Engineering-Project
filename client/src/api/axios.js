@@ -28,7 +28,7 @@ api.interceptors.response.use(
     if (err.code !== 'ERR_CANCELED') setReachable(!isUnreachable(err));
     if (isSessionExpired(err)) window.dispatchEvent(new Event('session-expired'));
     return Promise.reject(err);
-  }
+  },
 );
 
 export default api;

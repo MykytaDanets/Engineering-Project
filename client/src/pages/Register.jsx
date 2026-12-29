@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import InputField from '../components/InputField';
+import { errorText } from '../utils/errorText';
 
 export default function Register() {
   const { register, isAuthLoading } = useAuth();
@@ -25,13 +26,16 @@ export default function Register() {
   async function handleSubmit(e) {
     e.preventDefault();
     const fieldErrors = validate();
-    if (Object.keys(fieldErrors).length) { setErrors(fieldErrors); return; }
+    if (Object.keys(fieldErrors).length) {
+      setErrors(fieldErrors);
+      return;
+    }
     setErrors({});
     setServerError('');
     try {
       await register(form.name, form.email, form.password);
     } catch (err) {
-      setServerError(err.response?.data?.message || 'Something went wrong');
+      setServerError(errorText(err));
     }
   }
 
@@ -41,15 +45,13 @@ export default function Register() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-950 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-gray-800 bg-gray-900 p-6 sm:p-8">
+      <div className="card w-full max-w-md p-6 sm:p-8">
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold text-gray-100">Create account</h1>
           <p className="mt-1 text-sm text-gray-500">Start planning smarter meals</p>
         </div>
 
-        {serverError && (
-          <div className="mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">{serverError}</div>
-        )}
+        {serverError && <div className="mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">{serverError}</div>}
 
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
           <InputField
@@ -94,17 +96,17 @@ export default function Register() {
             error={errors.confirm}
           />
 
-          <button
-            type="submit"
-            disabled={isAuthLoading}
-            className="mt-2 rounded-lg bg-green-800 py-2.5 text-sm font-semibold text-green-100 transition hover:bg-green-700 disabled:opacity-60"
-          >
+          <button type="submit" disabled={isAuthLoading} className="btn btn-primary btn-lg mt-2">
             {isAuthLoading ? 'Creating account…' : 'Create account'}
           </button>
         </form>
 
         <p className="mt-4 text-center text-xs text-gray-500">
-          What we store and who gets it: <Link to="/privacy" className="underline">privacy</Link>.
+          What we store and who gets it:{' '}
+          <Link to="/privacy" className="underline">
+            privacy
+          </Link>
+          .
         </p>
 
         <p className="mt-6 text-center text-sm text-gray-500">

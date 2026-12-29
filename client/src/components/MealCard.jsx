@@ -1,6 +1,7 @@
 import { useDraggable } from '@dnd-kit/core';
 
-const stepButton = 'h-8 w-8 rounded-md border border-gray-700 text-xs text-gray-400 hover:bg-gray-800 disabled:opacity-40 transition';
+const stepButton =
+  'h-8 w-8 rounded-md border border-gray-700 text-xs text-gray-400 hover:bg-gray-800 disabled:opacity-40 transition';
 
 export function MealCard({ entry, onServings, onRemove, onOpen }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
@@ -23,11 +24,34 @@ export function MealCard({ entry, onServings, onRemove, onOpen }) {
         {entry.readyInMinutes && <p className="text-xs text-gray-500">{entry.readyInMinutes} min</p>}
       </button>
       <div className="flex items-center gap-1">
-        <button onClick={() => onServings(entry, entry.servings - 1)} disabled={entry.servings <= 1} className={stepButton} aria-label="Fewer servings">−</button>
-        <span className="w-8 text-center sm:w-12 text-xs text-gray-400">{entry.servings}<span className="hidden sm:inline"> serv.</span></span>
-        <button onClick={() => onServings(entry, entry.servings + 1)} disabled={entry.servings >= 20} className={stepButton} aria-label="More servings">+</button>
+        <button
+          onClick={() => onServings(entry, entry.servings - 1)}
+          disabled={entry.servings <= 1}
+          className={stepButton}
+          aria-label="Fewer servings"
+        >
+          −
+        </button>
+        <span className="w-8 text-center sm:w-12 text-xs text-gray-400">
+          {entry.servings}
+          <span className="hidden sm:inline"> serv.</span>
+        </span>
+        <button
+          onClick={() => onServings(entry, entry.servings + 1)}
+          disabled={entry.servings >= 20}
+          className={stepButton}
+          aria-label="More servings"
+        >
+          +
+        </button>
       </div>
-      <button onClick={() => onRemove(entry)} className="p-2 text-xs text-gray-500 hover:text-red-400" aria-label={`Remove ${entry.title}`}>✕</button>
+      <button
+        onClick={() => onRemove(entry)}
+        className="p-2 text-xs text-gray-500 hover:text-red-400"
+        aria-label={`Remove ${entry.title}`}
+      >
+        ✕
+      </button>
     </div>
   );
 }

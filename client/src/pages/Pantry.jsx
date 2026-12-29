@@ -13,9 +13,13 @@ import { cachedFetch } from '../offline/cache';
 import { db } from '../offline/db';
 import { pantryChanged } from '../queryClient';
 import { formatQuantity, capitalize, daysUntil } from '../utils/format';
+import { errorText } from '../utils/errorText';
 
 const pendingPantryItems = (userId) =>
-  db.outbox.where('userId').equals(userId).toArray()
+  db.outbox
+    .where('userId')
+    .equals(userId)
+    .toArray()
     .then((rows) => rows.filter((r) => r.op.type === 'toPantry').flatMap((r) => r.op.items.filter((i) => i.add)));
 
 const expiryTime = (item) => (item.expiryDate ? new Date(item.expiryDate).getTime() : Infinity);
@@ -34,10 +38,16 @@ function ExpiryBadge({ date }) {
   if (!date) return null;
   const days = daysUntil(date);
   const [text, color] =
-    days < 0 ? ['Expired', 'bg-red-900/50 text-red-500'] :
-    days === 0 ? ['Expires today', 'bg-red-900/50 text-red-500'] :
-    days <= 3 ? [`${days}d left`, 'bg-yellow-900/50 text-yellow-600'] :
-                [new Date(date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }), 'bg-gray-800 text-gray-500'];
+    days < 0
+      ? ['Expired', 'bg-red-900/50 text-red-500']
+      : days === 0
+        ? ['Expires today', 'bg-red-900/50 text-red-500']
+        : days <= 3
+          ? [`${days}d left`, 'bg-yellow-900/50 text-yellow-600']
+          : [
+              new Date(date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }),
+              'bg-gray-800 text-gray-500',
+            ];
   return <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${color}`}>{text}</span>;
 }
 
@@ -48,7 +58,11 @@ export default function Pantry() {
   const [showAdd, setShowAdd] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
 
-  const { data: items = [], isLoading, isError } = useQuery({
+  const {
+    data: items = [],
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ['pantry'],
     queryFn: () => cachedFetch(`pantry:${user.id}`, getPantryItems),
     networkMode: 'always',
@@ -57,12 +71,18 @@ export default function Pantry() {
 
   const addMutation = useMutation({
     mutationFn: addPantryItem,
-    onSuccess: () => { pantryChanged(); setShowAdd(false); },
+    onSuccess: () => {
+      pantryChanged();
+      setShowAdd(false);
+    },
   });
 
   const editMutation = useMutation({
     mutationFn: ({ id, data }) => updatePantryItem(id, data),
-    onSuccess: () => { pantryChanged(); setEditingItem(null); },
+    onSuccess: () => {
+      pantryChanged();
+      setEditingItem(null);
+    },
   });
 
   const deleteMutation = useMutation({
@@ -77,13 +97,12 @@ export default function Pantry() {
       <NavBar />
 
       <main className="mx-auto max-w-2xl px-4 pt-6 pb-28 sm:px-6 sm:pb-6 flex flex-col gap-6">
-
         {!online ? (
           <p className="rounded-lg border border-yellow-900 bg-yellow-950/40 px-3 py-2 text-xs text-yellow-500">
             Offline – showing the pantry saved on this device. You can edit it again when you’re back online.
           </p>
         ) : showAdd ? (
-          <div className="rounded-2xl bg-gray-900 border border-gray-800 p-5">
+          <div className="card p-5">
             <h2 className="text-sm font-semibold text-gray-300 mb-4">New ingredient</h2>
             <ItemForm
               onSubmit={(data) => addMutation.mutate(data)}
@@ -91,36 +110,26 @@ export default function Pantry() {
               loading={addMutation.isPending}
             />
             {addMutation.isError && (
-              <p className="mt-2 text-xs text-red-400">{addMutation.error?.response?.data?.message || 'Failed to add item'}</p>
+              <p className="mt-2 text-xs text-red-400">{errorText(addMutation.error, 'Failed to add item')}</p>
             )}
           </div>
         ) : (
           <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setShowAdd(true)}
-              className="flex items-center gap-2 rounded-xl bg-green-800 px-5 py-2.5 text-sm font-semibold text-green-100 hover:bg-green-700 w-fit transition"
-            >
+            <button onClick={() => setShowAdd(true)} className="btn btn-primary btn-lg flex items-center gap-2 w-fit">
               <span className="text-base leading-none">+</span> Add ingredient
             </button>
-            <Link
-              to="/scan"
-              className="rounded-xl border border-gray-700 px-5 py-2.5 text-sm font-semibold text-gray-300 hover:bg-gray-800 transition"
-            >
+            <Link to="/scan" className="btn btn-secondary btn-lg font-semibold">
               Scan receipt
             </Link>
           </div>
         )}
 
-        {isLoading && (
-          <p className="text-sm text-gray-500 text-center py-8">Loading pantry…</p>
-        )}
+        {isLoading && <p className="text-sm text-gray-500 text-center py-8">Loading pantry…</p>}
 
-        {isError && (
-          <p className="text-sm text-red-400 text-center py-8">Failed to load pantry. Check your connection.</p>
-        )}
+        {isError && <p className="text-sm text-red-400 text-center py-8">Failed to load pantry. Check your connection.</p>}
 
         {deleteMutation.isError && (
-          <p className="text-sm text-red-400">{deleteMutation.error?.response?.data?.message || 'Failed to remove the item'}</p>
+          <p className="text-sm text-red-400">{errorText(deleteMutation.error, 'Failed to remove the item')}</p>
         )}
 
         <ExpiryAlert items={items} readOnly={!online} />
@@ -143,7 +152,7 @@ export default function Pantry() {
         )}
 
         {!isLoading && !isError && items.length === 0 && !pending.length && (
-          <div className="rounded-2xl bg-gray-900 border border-gray-800 p-10 text-center">
+          <div className="card p-10 text-center">
             <p className="font-medium text-gray-300">Your pantry is empty</p>
             <p className="text-sm mt-1 text-gray-500">Add your first ingredient above</p>
           </div>
@@ -151,9 +160,7 @@ export default function Pantry() {
 
         {Object.entries(grouped).map(([category, catItems]) => (
           <section key={category}>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2 px-1">
-              {category}
-            </h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2 px-1">{category}</h2>
             <div className="flex flex-col gap-2">
               {catItems.map((item) => (
                 <div key={item._id}>
@@ -172,7 +179,7 @@ export default function Pantry() {
                         loading={editMutation.isPending}
                       />
                       {editMutation.isError && (
-                        <p className="mt-2 text-xs text-red-400">{editMutation.error?.response?.data?.message || 'Failed to save changes'}</p>
+                        <p className="mt-2 text-xs text-red-400">{errorText(editMutation.error, 'Failed to save changes')}</p>
                       )}
                     </div>
                   ) : (
@@ -182,21 +189,27 @@ export default function Pantry() {
                         <span className="ml-2 text-sm text-gray-500">{formatQuantity(item.quantity, item.unit)}</span>
                         <ExpiryBadge date={item.expiryDate} />
                       </div>
-                      {online && <div className="flex shrink-0 gap-2">
-                        <button
-                          onClick={() => { setShowAdd(false); editMutation.reset(); setEditingItem(item); }}
-                          className="rounded-lg px-3 py-1.5 text-xs font-medium text-gray-400 border border-gray-700 hover:bg-gray-800 transition"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => deleteMutation.mutate(item._id)}
-                          disabled={deleteMutation.isPending}
-                          className="rounded-lg px-3 py-1.5 text-xs font-medium text-red-400 border border-red-900 hover:bg-red-950 disabled:opacity-50 transition"
-                        >
-                          Remove
-                        </button>
-                      </div>}
+                      {online && (
+                        <div className="flex shrink-0 gap-2">
+                          <button
+                            onClick={() => {
+                              setShowAdd(false);
+                              editMutation.reset();
+                              setEditingItem(item);
+                            }}
+                            className="btn btn-secondary btn-sm"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => deleteMutation.mutate(item._id)}
+                            disabled={deleteMutation.isPending}
+                            className="btn btn-danger-outline btn-sm"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

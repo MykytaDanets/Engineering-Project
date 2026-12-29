@@ -4,13 +4,13 @@ const { UNITS } = require('../config/pantry');
 const { getRecipes } = require('../integrations/spoonacular');
 const { ApiError } = require('../utils/apiError');
 const { buildShoppingItems } = require('../utils/shoppingItems');
+const { retryOnConflict } = require('../utils/retry');
 const { isObject } = require('../utils/validate');
 const { validateItem, capitalize, MAX_NAME, MAX_QUANTITY } = require('../utils/pantryItem');
 const { getPantry, getItems } = require('./pantry');
 
 const MAX_ITEMS = 300;
 const MAX_OPS = 500;
-const MAX_TRIES = 5;//another member saved at the same time
 const MANUAL_AISLE = 'Added by you';
 const OBJECT_ID = /^[a-f\d]{24}$/i;
 
@@ -19,7 +19,9 @@ async function getList(ownerId) {
 }
 
 function newItem(body) {
-  const name = String(body.name ?? '').trim().slice(0, MAX_NAME);
+  const name = String(body.name ?? '')
+    .trim()
+    .slice(0, MAX_NAME);
   const quantity = Number(body.quantity ?? 1);
   const unit = body.unit ?? 'pcs';
   if (!name) return { error: 'Name is required' };
@@ -72,18 +74,6 @@ function applyOp(list, op, pantry) {
       return;
     case 'toPantry':
       if (Array.isArray(op.items)) moveToPantry(list, pantry, op.items.filter(isObject).slice(0, MAX_ITEMS));
-  }
-}
-
-async function retryOnConflict(work) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await work();
-    } catch (err) {
-      const conflict = err.name === 'VersionError' || err.code === 11000;
-      if (!conflict || attempt >= MAX_TRIES) throw err;
-      await new Promise((resolve) => setTimeout(resolve, attempt * (20 + Math.random() * 80)));
-    }
   }
 }
 

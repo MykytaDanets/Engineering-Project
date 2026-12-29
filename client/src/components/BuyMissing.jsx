@@ -17,7 +17,7 @@ export default function BuyMissing({ names, partners }) {
                   href={promoLink('partner', p.id, name)}
                   target="_blank"
                   rel="sponsored noopener noreferrer"
-                  className="rounded-lg border border-gray-700 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-800 transition"
+                  className="btn btn-secondary btn-sm"
                 >
                   {p.name} ↗
                 </a>

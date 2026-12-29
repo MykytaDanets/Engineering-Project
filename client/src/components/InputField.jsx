@@ -6,12 +6,16 @@ export default function InputField({ label, id, error, ...props }) {
       </label>
       <input
         id={id}
-        className={`rounded-lg border bg-gray-800 px-3 py-2 text-sm text-gray-100 outline-none transition focus:ring-2 focus:ring-green-700 ${
-          error ? 'border-red-500' : 'border-gray-700'
-        }`}
+        className={`input ${error ? 'border-red-500' : ''}`}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
         {...props}
       />
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && (
+        <p id={`${id}-error`} className="text-xs text-red-400">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

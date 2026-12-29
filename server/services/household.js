@@ -10,11 +10,11 @@ const { isEmail } = require('../utils/validate');
 const { sendHouseholdInvite } = require('./notifications');
 const { moveUserSockets, notifyHousehold } = require('./realtime');
 
-const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';//no 0/O, 1/I
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; //no 0/O, 1/I
 const CODE_LENGTH = 8;
 const MAX_MEMBERS = 6;
 const MAX_CODE_TRIES = 5;
-const MAX_INVITE_EMAILS = 10;//per household per day
+const MAX_INVITE_EMAILS = 10; //per household per day
 const MAX_NAME = 40;
 const FULL = `This household is full (${MAX_MEMBERS} members)`;
 
@@ -106,14 +106,16 @@ async function createHousehold(user, name) {
 }
 
 async function joinHousehold(user, input) {
-  const code = String(input ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const code = String(input ?? '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
   if (!code) throw new ApiError(400, 'Enter an invite code');
 
   //the filter leaves out full households, so two people can't both take the last place
   const household = await Household.findOneAndUpdate(
     { inviteCode: code, [`members.${MAX_MEMBERS - 1}`]: { $exists: false } },
     { $push: { members: { userId: user._id } } },
-    { returnDocument: 'after' }
+    { returnDocument: 'after' },
   );
   if (!household) {
     if (await Household.exists({ inviteCode: code })) throw new ApiError(400, FULL);
@@ -146,7 +148,7 @@ async function countInvite(household) {
   await Household.updateOne({ _id: household._id, invitesDay: { $ne: today } }, { $set: { invitesDay: today, invitesSent: 0 } });
   const counted = await Household.updateOne(
     { _id: household._id, invitesSent: { $lt: MAX_INVITE_EMAILS } },
-    { $inc: { invitesSent: 1 } }
+    { $inc: { invitesSent: 1 } },
   );
   if (!counted.modifiedCount) throw new ApiError(429, `At most ${MAX_INVITE_EMAILS} invite emails a day. Send the link instead.`);
 }
@@ -156,7 +158,8 @@ async function emailInvite(household, from, input) {
   const to = input.trim().toLowerCase();
   if (household.members.length >= MAX_MEMBERS) throw new ApiError(400, FULL);
   if (!emailEnabled()) throw new ApiError(503, 'Emails are not set up on the server. Send the link instead.');
-  if (await User.exists({ email: to, householdId: household._id })) throw new ApiError(400, 'This person is already in the household');
+  if (await User.exists({ email: to, householdId: household._id }))
+    throw new ApiError(400, 'This person is already in the household');
 
   await countInvite(household);
   try {

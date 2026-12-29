@@ -13,7 +13,10 @@ const MAX_TITLE = 200;
 const MAX_URL = 500;
 
 async function getPlan(ownerId, week) {
-  return (await MealPlan.findOne({ userId: ownerId, weekStart: week })) ?? new MealPlan({ userId: ownerId, weekStart: week, entries: [] });
+  return (
+    (await MealPlan.findOne({ userId: ownerId, weekStart: week })) ??
+    new MealPlan({ userId: ownerId, weekStart: week, entries: [] })
+  );
 }
 
 async function findEntry(ownerId, week, entryId) {
@@ -33,7 +36,8 @@ function readDay(value) {
 
 function readServings(value) {
   const servings = Number(value);
-  if (!Number.isInteger(servings) || servings < 1 || servings > MAX_SERVINGS) throw new ApiError(400, `Servings must be 1–${MAX_SERVINGS}`);
+  if (!Number.isInteger(servings) || servings < 1 || servings > MAX_SERVINGS)
+    throw new ApiError(400, `Servings must be 1–${MAX_SERVINGS}`);
   return servings;
 }
 
@@ -45,14 +49,16 @@ function readRecipe(body) {
   const { title } = body;
   const recipeId = Number(body.recipeId);
   const image = body.image || '';
-  if (!Number.isSafeInteger(recipeId) || recipeId <= 0 || !isText(title, MAX_TITLE)) throw new ApiError(400, 'Recipe id and title are required');
+  if (!Number.isSafeInteger(recipeId) || recipeId <= 0 || !isText(title, MAX_TITLE))
+    throw new ApiError(400, 'Recipe id and title are required');
   if (image && !(isText(image, MAX_URL) && image.startsWith('https://'))) throw new ApiError(400, 'Invalid image');
   return { recipeId, title, image, readyInMinutes: Number(body.readyInMinutes) || undefined };
 }
 
 async function savePreferences(user, { diet = '', intolerances = [], servings = 2 }) {
   if (!DIETS.includes(diet)) throw new ApiError(400, 'Unknown diet');
-  if (!Array.isArray(intolerances) || !intolerances.every((i) => INTOLERANCES.includes(i))) throw new ApiError(400, 'Unknown intolerance');
+  if (!Array.isArray(intolerances) || !intolerances.every((i) => INTOLERANCES.includes(i)))
+    throw new ApiError(400, 'Unknown intolerance');
   user.preferences = { diet, intolerances, servings: readServings(servings) };
   await user.save();
   return user.preferences;

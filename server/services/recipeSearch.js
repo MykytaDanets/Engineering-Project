@@ -6,13 +6,14 @@ const { expiresSoon, isExpired } = require('../utils/matching');
 const { consumeUsage, refundUsage } = require('./usage');
 
 const EXPIRING_RESULTS = 8;
-const EXPIRING_WAIT_MS = 3000;//after that finishes in the background and lands in the cache
+const EXPIRING_WAIT_MS = 3000; //after that finishes in the background and lands in the cache
 
-const limitReached = () => new ApiError(
-  429,
-  `You have used all ${FREE_LIMITS.searches} free searches – they reset tomorrow. Upgrade to Premium for unlimited searches.`,
-  { code: 'LIMIT_REACHED', kind: 'searches', limit: FREE_LIMITS.searches }
-);
+const limitReached = () =>
+  new ApiError(
+    429,
+    `You have used all ${FREE_LIMITS.searches} free searches – they reset tomorrow. Upgrade to Premium for unlimited searches.`,
+    { code: 'LIMIT_REACHED', kind: 'searches', limit: FREE_LIMITS.searches },
+  );
 
 const merge = (focused, main) => [...new Map([...focused, ...main].map((r) => [r.id, r])).values()];
 

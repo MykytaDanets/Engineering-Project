@@ -14,22 +14,30 @@ import { useAuth } from '../hooks/useAuth';
 import { getRecipes } from '../api/recipes';
 import { mondayOf, addDays, shortDate } from '../utils/week';
 import { ONE_HOUR } from '../constants';
+import { errorText } from '../utils/errorText';
 
-const errorText = (err) => err?.response?.data?.message || 'Something went wrong';
 const DAYS = [0, 1, 2, 3, 4, 5, 6];
 
 function WeekNav({ week, onChange }) {
   const thisWeek = mondayOf();
   return (
     <div className="flex items-center justify-between gap-2">
-      <button onClick={() => onChange(addDays(week, -7))} className="rounded-lg border border-gray-700 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-800">←</button>
+      <button onClick={() => onChange(addDays(week, -7))} className="btn btn-secondary btn-sm text-sm">
+        ←
+      </button>
       <div className="text-center">
-        <p className="text-sm font-semibold text-gray-200">{shortDate(week)} – {shortDate(addDays(week, 6))}</p>
+        <p className="text-sm font-semibold text-gray-200">
+          {shortDate(week)} – {shortDate(addDays(week, 6))}
+        </p>
         {week !== thisWeek && (
-          <button onClick={() => onChange(thisWeek)} className="text-xs text-green-600 hover:text-green-500">Back to this week</button>
+          <button onClick={() => onChange(thisWeek)} className="text-xs text-green-600 hover:text-green-500">
+            Back to this week
+          </button>
         )}
       </div>
-      <button onClick={() => onChange(addDays(week, 7))} className="rounded-lg border border-gray-700 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-800">→</button>
+      <button onClick={() => onChange(addDays(week, 7))} className="btn btn-secondary btn-sm text-sm">
+        →
+      </button>
     </div>
   );
 }
@@ -45,7 +53,7 @@ function PlannerBoard() {
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } })
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
   );
 
   const { data: plan, isLoading, isError } = useQuery({ queryKey: planKey, queryFn: () => getPlan(week) });
@@ -109,7 +117,9 @@ function PlannerBoard() {
           {suggestions.data?.message && <p className="px-1 text-sm text-gray-500">{suggestions.data.message}</p>}
           {suggestions.data?.recipes?.length > 0 && (
             <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
-              {suggestions.data.recipes.map((r) => <SuggestionCard key={r.id} recipe={r} />)}
+              {suggestions.data.recipes.map((r) => (
+                <SuggestionCard key={r.id} recipe={r} />
+              ))}
             </div>
           )}
           <p className="px-1 text-xs text-gray-500">Drag a recipe onto a day. On a phone, hold it for a moment first.</p>
@@ -118,25 +128,23 @@ function PlannerBoard() {
         <WeekNav week={week} onChange={setWeek} />
 
         <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => autofill.mutate()}
-            disabled={autofill.isPending}
-            className="rounded-lg border border-gray-700 px-4 py-2 text-sm text-gray-300 hover:bg-gray-800 disabled:opacity-50 transition"
-          >
+          <button onClick={() => autofill.mutate()} disabled={autofill.isPending} className="btn btn-secondary">
             {autofill.isPending ? 'Filling…' : 'Auto-fill empty days'}
           </button>
-          <button
-            onClick={() => makeList.mutate()}
-            disabled={makeList.isPending || !entries.length}
-            className="rounded-lg bg-green-800 px-4 py-2 text-sm font-semibold text-green-100 hover:bg-green-700 disabled:opacity-50 transition"
-          >
+          <button onClick={() => makeList.mutate()} disabled={makeList.isPending || !entries.length} className="btn btn-primary">
             {makeList.isPending ? 'Making list…' : 'Make shopping list'}
           </button>
         </div>
         {autofill.isSuccess && autofill.data.filled < autofill.data.emptyDays && (
-          <p className="text-xs text-yellow-600">Only {autofill.data.filled} suitable recipes found – add more to your pantry or relax your diet filters.</p>
+          <p className="text-xs text-yellow-600">
+            Only {autofill.data.filled} suitable recipes found – add more to your pantry or relax your diet filters.
+          </p>
         )}
-        {errors.map((m, i) => <p key={i} className="text-sm text-red-400">{errorText(m.error)}</p>)}
+        {errors.map((m, i) => (
+          <p key={i} className="text-sm text-red-400">
+            {errorText(m.error)}
+          </p>
+        ))}
 
         {isLoading && <p className="text-sm text-gray-500 text-center py-8">Loading plan…</p>}
         {isError && <p className="text-sm text-red-400 text-center py-8">Failed to load the plan.</p>}
@@ -158,9 +166,7 @@ function PlannerBoard() {
         )}
       </div>
 
-      <DragOverlay>
-        {dragging && <DragPreview {...(dragging.entry ?? dragging.recipe)} />}
-      </DragOverlay>
+      <DragOverlay>{dragging && <DragPreview {...(dragging.entry ?? dragging.recipe)} />}</DragOverlay>
 
       {openRecipe && <RecipeModal recipeId={openRecipe} onClose={() => setOpenRecipe(null)} />}
     </DndContext>

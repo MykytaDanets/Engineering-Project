@@ -2,7 +2,11 @@ const KEY = 'theme';
 const BAR_COLORS = { dark: '#111827', light: '#ffffff' };
 const systemLight = window.matchMedia('(prefers-color-scheme: light)');
 
-export const THEMES = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']];
+export const THEMES = [
+  ['system', 'System'],
+  ['light', 'Light'],
+  ['dark', 'Dark'],
+];
 
 export function getTheme() {
   const stored = localStorage.getItem(KEY);
@@ -25,5 +29,7 @@ export function setTheme(choice) {
 export function initTheme() {
   applyTheme();
   systemLight.addEventListener('change', applyTheme);
-  window.addEventListener('storage', (e) => { if (e.key === KEY) applyTheme(); });
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY) applyTheme();
+  });
 }

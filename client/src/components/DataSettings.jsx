@@ -2,11 +2,9 @@ import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { exportMyData, deleteAccount } from '../api/account';
 import { useSignOut } from '../hooks/useSignOut';
+import { errorText } from '../utils/errorText';
 
-const card = 'rounded-2xl bg-gray-900 border border-gray-800 p-5 flex flex-col gap-3';
 const heading = 'text-sm font-semibold text-gray-200';
-const secondaryBtn = 'w-fit rounded-lg border border-gray-700 px-4 py-2 text-sm text-gray-300 hover:bg-gray-800 disabled:opacity-50 transition';
-const errorText = (err) => err?.response?.data?.message || 'Something went wrong';
 
 function downloadJson(data) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
@@ -20,10 +18,10 @@ function downloadJson(data) {
 export function ExportData({ online }) {
   const download = useMutation({ mutationFn: exportMyData, onSuccess: downloadJson });
   return (
-    <section className={card}>
+    <section className="card p-5 flex flex-col gap-3">
       <h2 className={heading}>Your data</h2>
       <p className="text-sm text-gray-500">Download your account, pantry, meal plans and shopping list as a JSON file.</p>
-      <button onClick={() => download.mutate()} disabled={!online || download.isPending} className={secondaryBtn}>
+      <button onClick={() => download.mutate()} disabled={!online || download.isPending} className="btn btn-secondary w-fit">
         {download.isPending ? 'Preparing…' : 'Download my data'}
       </button>
       {download.isError && <p className="text-sm text-red-400">{errorText(download.error)}</p>}
@@ -44,14 +42,20 @@ export function DeleteAccount({ online }) {
   }
 
   return (
-    <section className={card}>
+    <section className="card p-5 flex flex-col gap-3">
       <h2 className={heading}>Delete account</h2>
       <p className="text-sm text-gray-500">
-        Deletes your account, pantry, meal plans and shopping list for good. A Premium subscription is cancelled right away.
-        What you share with a household stays with its other members.
+        Deletes your account, pantry, meal plans and shopping list for good. A Premium subscription is cancelled right away. What
+        you share with a household stays with its other members.
       </p>
       {open ? (
-        <form onSubmit={(e) => { e.preventDefault(); remove.mutate(); }} className="flex flex-col gap-3">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            remove.mutate();
+          }}
+          className="flex flex-col gap-3"
+        >
           <label className="flex flex-col gap-1 text-sm text-gray-300">
             Enter your password to confirm
             <input
@@ -60,27 +64,21 @@ export function DeleteAccount({ online }) {
               autoFocus
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-gray-100 outline-none focus:ring-2 focus:ring-green-700"
+              className="input"
             />
           </label>
           <div className="flex flex-wrap gap-2">
-            <button
-              type="submit"
-              disabled={!online || !password || remove.isPending}
-              className="rounded-lg bg-red-800 px-4 py-2 text-sm font-semibold text-red-100 hover:bg-red-700 disabled:opacity-50 transition"
-            >
+            <button type="submit" disabled={!online || !password || remove.isPending} className="btn btn-danger">
               {remove.isPending ? 'Deleting…' : 'Delete for good'}
             </button>
-            <button type="button" onClick={cancel} disabled={remove.isPending} className={secondaryBtn}>Cancel</button>
+            <button type="button" onClick={cancel} disabled={remove.isPending} className="btn btn-secondary w-fit">
+              Cancel
+            </button>
           </div>
           {remove.isError && <p className="text-sm text-red-400">{errorText(remove.error)}</p>}
         </form>
       ) : (
-        <button
-          onClick={() => setOpen(true)}
-          disabled={!online}
-          className="w-fit rounded-lg border border-red-900 px-4 py-2 text-sm text-red-400 hover:bg-red-950 disabled:opacity-50 transition"
-        >
+        <button onClick={() => setOpen(true)} disabled={!online} className="btn btn-danger-outline w-fit">
           Delete account
         </button>
       )}

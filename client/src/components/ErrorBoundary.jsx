@@ -16,10 +16,7 @@ export default class ErrorBoundary extends Component {
     if (!this.state.failed) return this.props.children;
     return (
       <AuthCard title="Something went wrong" subtitle="The page crashed. Your saved data is safe.">
-        <button
-          onClick={() => window.location.assign('/pantry')}
-          className="w-full rounded-lg bg-green-800 py-2.5 text-sm font-semibold text-green-100 transition hover:bg-green-700"
-        >
+        <button onClick={() => window.location.assign('/pantry')} className="btn btn-primary btn-lg w-full">
           Reload the app
         </button>
       </AuthCard>

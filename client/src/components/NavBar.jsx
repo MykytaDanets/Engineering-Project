@@ -28,7 +28,16 @@ const menuItem = 'block w-full px-4 py-2.5 text-left text-sm text-gray-300 hover
 
 function Icon({ path }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      className="h-6 w-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d={path} />
     </svg>
   );
@@ -43,17 +52,19 @@ function AccountMenu({ isPremium, plan }) {
 
   async function handleLogout() {
     close();
-    if (unsynced && !window.confirm(`${unsynced} shopping list change${unsynced === 1 ? " hasn't" : "s haven't"} synced yet and will be lost. Log out anyway?`)) return;
+    if (
+      unsynced &&
+      !window.confirm(
+        `${unsynced} shopping list change${unsynced === 1 ? " hasn't" : "s haven't"} synced yet and will be lost. Log out anyway?`,
+      )
+    )
+      return;
     await signOut();
   }
 
   return (
     <div className="relative" onKeyDown={(e) => e.key === 'Escape' && close()}>
-      <button
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        className="rounded-lg border border-gray-700 px-3 py-1.5 text-sm text-gray-300 hover:bg-gray-800 transition"
-      >
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="btn btn-secondary btn-sm text-sm">
         Menu
       </button>
       {open && (
@@ -63,13 +74,23 @@ function AccountMenu({ isPremium, plan }) {
             <div className="border-b border-gray-800 px-4 py-2.5">
               <p className="truncate text-sm font-semibold text-gray-100">{user?.name}</p>
               {!isPremium && plan?.remaining?.searches != null && (
-                <p className="text-xs text-gray-500">{plan.remaining.searches} of {plan.limits.searches} searches left today</p>
+                <p className="text-xs text-gray-500">
+                  {plan.remaining.searches} of {plan.limits.searches} searches left today
+                </p>
               )}
             </div>
-            <NavLink to="/household" onClick={close} className={menuItem}>Household</NavLink>
-            <NavLink to="/pricing" onClick={close} className={menuItem}>{isPremium ? 'Subscription' : 'Upgrade'}</NavLink>
-            <NavLink to="/settings" onClick={close} className={menuItem}>Settings</NavLink>
-            <button onClick={handleLogout} className={`${menuItem} border-t border-gray-800`}>Log out</button>
+            <NavLink to="/household" onClick={close} className={menuItem}>
+              Household
+            </NavLink>
+            <NavLink to="/pricing" onClick={close} className={menuItem}>
+              {isPremium ? 'Subscription' : 'Upgrade'}
+            </NavLink>
+            <NavLink to="/settings" onClick={close} className={menuItem}>
+              Settings
+            </NavLink>
+            <button onClick={handleLogout} className={`${menuItem} border-t border-gray-800`}>
+              Log out
+            </button>
           </div>
         </>
       )}
@@ -87,7 +108,11 @@ export default function NavBar() {
         <div className="mx-auto max-w-2xl flex items-center justify-between gap-2">
           <span className="text-sm font-bold text-green-600 sm:hidden">Smart Grocery Planner</span>
           <nav aria-label="Pages" className="-ml-2.5 hidden items-center gap-1 sm:flex">
-            {PAGES.map(([to, label]) => <NavLink key={to} to={to} className={topLink}>{label}</NavLink>)}
+            {PAGES.map(([to, label]) => (
+              <NavLink key={to} to={to} className={topLink}>
+                {label}
+              </NavLink>
+            ))}
           </nav>
           <div className="flex items-center gap-2">
             {!online && (
@@ -102,7 +127,10 @@ export default function NavBar() {
       </header>
       {online && plan?.emailVerified === false && <VerifyEmailNotice />}
 
-      <nav aria-label="Pages" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-gray-800 bg-gray-900 pb-[env(safe-area-inset-bottom)] sm:hidden">
+      <nav
+        aria-label="Pages"
+        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-gray-800 bg-gray-900 pb-[env(safe-area-inset-bottom)] sm:hidden"
+      >
         {PAGES.map(([to, label, path]) => (
           <NavLink key={to} to={to} className={tabLink}>
             <Icon path={path} />

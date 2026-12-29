@@ -166,7 +166,7 @@ sequenceDiagram
 
 - The page always reads from the device, so it looks the same online and offline.
 - Every change can be applied twice without harm: "ticked = yes" instead of "switch the tick", and new items get their ID on the device.
-- If two people save at once, the second save fails, loads the new list and applies its changes again.
+- If two people save at once, the second save fails, loads the new list and applies its changes again. The pantry is protected in the same way.
 
 ## 7. Payments
 
@@ -196,6 +196,8 @@ stateDiagram-v2
 | Stolen session | Changing the password makes all older tokens invalid |
 | Finding out who has an account | "Forgot password" always gives the same answer |
 | Wrong or harmful input | Types, lengths and allowed values are checked on the server |
+| Injected script | Content-Security-Policy: scripts only from our site, connections only to our API |
+| Wrong settings after a deploy | The server refuses to start and names the missing ones |
 | Fake Stripe or job requests | Signature check, secret in the header |
 
 Registration does tell when an email is already used. It is a trade-off for a clear error message.
@@ -205,7 +207,7 @@ Registration does tell when an email is already used. It is a trade-off for a cl
 | Decision | Instead of | Because |
 |---|---|---|
 | Socket.IO sends only "something changed" | Sending the data | The REST API stays the only source, with one set of permission checks |
-| JWT in `localStorage` | Cookie | Client and server are on different domains. The risk is a script injected into the page, React escapes all text |
+| JWT in `localStorage` | Cookie | Client and server are on different domains. The risk is a script injected into the page: React escapes all text and the security policy allows only our own scripts |
 | Limits kept in memory | Redis or MongoDB | There is one server. A restart clears them, which is acceptable |
 | Recipes cached in memory for an hour | Database cache | Simple, and Spoonacular limits how long its data may be kept |
 | Free AI with a fallback | Paid AI | No costs, and the feature still works when the AI is overloaded |
@@ -214,6 +216,4 @@ Registration does tell when an email is already used. It is a trade-off for a cl
 
 - After some time without visitors the first request can take about a minute, because the free server sleeps.
 - Two servers would need shared limits, a shared cache and a Socket.IO adapter.
-- Two household members editing the *pantry* at the same moment can overwrite each other. The shopping list is protected.
-- There is no Content-Security-Policy yet.
 - Routes and rules have automated tests, the pages were tested by hand and with temporary browser scripts.

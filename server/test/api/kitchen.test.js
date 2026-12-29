@@ -22,8 +22,29 @@ describe('pantry', () => {
     const ids = [];
     for (const name of ['Milk', 'Bread', 'Rice']) ids.push((await user.post('/pantry/items', food(name))).body._id);
     assert.equal((await user.post('/pantry/items/remove', { ids: ids.slice(0, 2) })).body.removed, 2);
-    assert.deepEqual((await user.get('/pantry')).body.map((i) => i.name), ['Rice']);
+    assert.deepEqual(
+      (await user.get('/pantry')).body.map((i) => i.name),
+      ['Rice'],
+    );
     assert.equal((await user.post('/pantry/items/remove', { ids: [] })).status, 400);
+  });
+
+  test('two people changing it at once lose nothing', async () => {
+    const user = await newUser();
+    const { body: old } = await user.post('/pantry/items', food('Old bread'));
+    const { body: milk } = await user.post('/pantry/items', food('Milk'));
+    const results = await Promise.all([
+      user.post('/pantry/items/remove', { ids: [old._id] }),
+      user.post('/pantry/items', food('Rice')),
+      user.put(`/pantry/items/${milk._id}`, food('Milk', { quantity: 7 })),
+      user.post('/receipts/confirm', { items: [food('Eggs')] }),
+    ]);
+    assert.deepEqual(
+      results.map((r) => r.status),
+      [200, 201, 200, 200],
+    );
+    const pantry = (await user.get('/pantry')).body.map((i) => `${i.name} ${i.quantity}`).sort();
+    assert.deepEqual(pantry, ['Eggs 1', 'Milk 7', 'Rice 1']);
   });
 
   test('refuses made-up units and other people’s items', async () => {
@@ -37,7 +58,12 @@ describe('pantry', () => {
 
 describe('recipes', () => {
   test('a pantry change scores the last search again, refresh searches', async () => {
-    spoonacular.recipes = [rawRecipe(101, [['milk', 1, 'l'], ['rice', 100, 'g']])];
+    spoonacular.recipes = [
+      rawRecipe(101, [
+        ['milk', 1, 'l'],
+        ['rice', 100, 'g'],
+      ]),
+    ];
     const user = await newUser();
     await user.post('/pantry/items', food('milk', { unit: 'L' }));
     assert.equal((await user.get('/recipes')).body.recipes[0].matchPercent, 50);
@@ -109,14 +135,22 @@ describe('planner and shopping list', () => {
   });
 
   test('auto-fill, then a list without what the pantry has', async () => {
-    spoonacular.recipes = [rawRecipe(103, [['milk', 500, 'ml'], ['beef', 200, 'g']])];
+    spoonacular.recipes = [
+      rawRecipe(103, [
+        ['milk', 500, 'ml'],
+        ['beef', 200, 'g'],
+      ]),
+    ];
     const user = await newUser({ premium: true, 'preferences.servings': 2 });
     await user.post('/pantry/items', food('milk', { unit: 'L' }));
-    await user.post('/pantry/items', food('buckwheat'));//its own search, the results are cached
+    await user.post('/pantry/items', food('buckwheat')); //its own search, the results are cached
     const filled = await user.post('/planner/autofill', { week: WEEK });
     assert.deepEqual([filled.body.filled, filled.body.emptyDays], [1, 7]);
     const list = await user.post('/shopping/generate', { week: WEEK });
-    assert.deepEqual(list.body.items.map((i) => [i.name, i.quantity, i.unit]), [['beef', 400, 'g']]);
+    assert.deepEqual(
+      list.body.items.map((i) => [i.name, i.quantity, i.unit]),
+      [['beef', 400, 'g']],
+    );
   });
 
   test('moving, changing and removing a meal', async () => {
@@ -140,7 +174,10 @@ describe('planner and shopping list', () => {
     ];
     await user.post('/shopping/sync', { ops });
     const again = await user.post('/shopping/sync', { ops });
-    assert.deepEqual(again.body.items.map((i) => [i.name, i.checked]), [['Soap', true]]);
+    assert.deepEqual(
+      again.body.items.map((i) => [i.name, i.checked]),
+      [['Soap', true]],
+    );
 
     const move = { ops: [{ type: 'toPantry', items: [{ id, add: true, ...food('Soap') }] }] };
     await user.post('/shopping/sync', move);
@@ -151,9 +188,15 @@ describe('planner and shopping list', () => {
   test('two devices syncing at once lose nothing', async () => {
     const user = await newUser({ premium: true });
     await user.post('/shopping/sync', { ops: [] });
-    const add = (n) => user.post('/shopping/sync', { ops: [{ type: 'add', item: { _id: String(n).repeat(24), name: `Item ${n}`, quantity: 1, unit: 'pcs' } }] });
+    const add = (n) =>
+      user.post('/shopping/sync', {
+        ops: [{ type: 'add', item: { _id: String(n).repeat(24), name: `Item ${n}`, quantity: 1, unit: 'pcs' } }],
+      });
     const results = await Promise.all([1, 2, 3].map(add));
-    assert.deepEqual(results.map((r) => r.status), [200, 200, 200]);
+    assert.deepEqual(
+      results.map((r) => r.status),
+      [200, 200, 200],
+    );
     assert.deepEqual(listNames(await user.get('/shopping')).sort(), ['Item 1', 'Item 2', 'Item 3']);
   });
 
@@ -172,7 +215,10 @@ describe('receipts', () => {
     await confirm(user, [food('Milk', { unit: 'L' })]);
     const res = await confirm(user, [food('milk', { unit: 'L' }), food('Bread')]);
     assert.deepEqual([res.body.added, res.body.merged], [1, 1]);
-    assert.deepEqual((await user.get('/pantry')).body.map((i) => i.quantity), [2, 1]);
+    assert.deepEqual(
+      (await user.get('/pantry')).body.map((i) => i.quantity),
+      [2, 1],
+    );
   });
 
   test('one wrong product refuses the whole receipt', async () => {

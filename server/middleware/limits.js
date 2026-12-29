@@ -17,19 +17,30 @@ function limiter({ minutes, limit, key, message, failedOnly = false }) {
     skipSuccessfulRequests: failedOnly,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
-    validate: { xForwardedForHeader: false },//see clientIp
+    validate: { xForwardedForHeader: false }, //see clientIp
     message: { message, code: 'TOO_MANY_REQUESTS' },
   });
 }
 
 const TRY_LATER = 'Too many attempts. Try again in 15 minutes.';
 
-const loginAccount = limiter({ minutes: 15, limit: 10, key: byEmail, failedOnly: true, message: `${TRY_LATER} You can also reset your password.` });
+const loginAccount = limiter({
+  minutes: 15,
+  limit: 10,
+  key: byEmail,
+  failedOnly: true,
+  message: `${TRY_LATER} You can also reset your password.`,
+});
 
 module.exports = {
   login: [limiter({ minutes: 15, limit: 50, key: byIp, failedOnly: true, message: TRY_LATER }), loginAccount],
   unlockLogin: (email) => loginAccount.resetKey(accountKey(email)),
-  register: limiter({ minutes: 60, limit: 20, key: byIp, message: 'Too many new accounts from this network. Try again in an hour.' }),
+  register: limiter({
+    minutes: 60,
+    limit: 20,
+    key: byIp,
+    message: 'Too many new accounts from this network. Try again in an hour.',
+  }),
   forgotPassword: limiter({ minutes: 60, limit: 10, key: byIp, message: 'Too many requests. Try again in an hour.' }),
   emailLink: limiter({ minutes: 15, limit: 30, key: byIp, failedOnly: true, message: TRY_LATER }),
   passwordCheck: limiter({ minutes: 15, limit: 10, key: byUser, failedOnly: true, message: TRY_LATER }),

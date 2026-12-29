@@ -17,10 +17,6 @@ export async function resizeImage(file) {
   bitmap.close();
 
   return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('Could not process the photo'))),
-      'image/jpeg',
-      QUALITY
-    );
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Could not process the photo'))), 'image/jpeg', QUALITY);
   });
 }

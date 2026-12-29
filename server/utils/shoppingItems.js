@@ -30,7 +30,12 @@ function mergeIngredients(plan, recipes) {
       const { dim, value } = toBase(ingredient.amount * factor, ingredient.unit);
       if (dim === 'tiny') continue;
 
-      const item = merged.get(ingredient.name) ?? { name: ingredient.name, aisle: ingredient.aisle || 'Other', amounts: {}, recipes: new Set() };
+      const item = merged.get(ingredient.name) ?? {
+        name: ingredient.name,
+        aisle: ingredient.aisle || 'Other',
+        amounts: {},
+        recipes: new Set(),
+      };
       const bucket = Object.keys(item.amounts).find((d) => convertTo(d, 1, BASE_UNIT[dim], ingredient.name) !== null) ?? dim;
       const amount = bucket === dim ? value : convertTo(bucket, value, BASE_UNIT[dim], ingredient.name);
       item.amounts[bucket] = (item.amounts[bucket] ?? 0) + amount;
@@ -82,8 +87,9 @@ function subtractPantry(items, pantryItems) {
 }
 
 function buildShoppingItems(plan, recipes, pantryItems) {
-  return subtractPantry(mergeIngredients(plan, recipes), pantryItems)
-    .sort((a, b) => a.aisle.localeCompare(b.aisle) || a.name.localeCompare(b.name));
+  return subtractPantry(mergeIngredients(plan, recipes), pantryItems).sort(
+    (a, b) => a.aisle.localeCompare(b.aisle) || a.name.localeCompare(b.name),
+  );
 }
 
 module.exports = { buildShoppingItems };

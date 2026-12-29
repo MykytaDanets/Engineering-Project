@@ -29,6 +29,8 @@ jobs:
           path: ${{ github.workspace }}/.cache/mongodb
           key: mongodb-${{ runner.os }}-${{ hashFiles('server/package-lock.json') }}
       - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
       - run: npm test
 
   client:
@@ -46,4 +48,5 @@ jobs:
           cache-dependency-path: client/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm run format:check
       - run: npm run build

@@ -3,7 +3,7 @@ import Dexie from 'dexie';
 export const db = new Dexie('smart-grocery');
 db.version(1).stores({
   lists: 'userId',
-  outbox: '++seq, userId',//changes not sent yet
+  outbox: '++seq, userId', //changes not sent yet
   meta: 'key',
 });
 

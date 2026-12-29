@@ -57,7 +57,9 @@ router.get('/me', authMiddleware, async (req, res) => {
 router.patch('/me', authMiddleware, async (req, res) => {
   const { emailReminders } = req.body;
   if (typeof emailReminders !== 'boolean') throw new ApiError(400, 'Nothing to update');
-  const user = await User.findByIdAndUpdate(req.userId, { $set: { emailReminders } }, { returnDocument: 'after' }).select('-password');
+  const user = await User.findByIdAndUpdate(req.userId, { $set: { emailReminders } }, { returnDocument: 'after' }).select(
+    '-password',
+  );
   res.json({ user });
 });
 

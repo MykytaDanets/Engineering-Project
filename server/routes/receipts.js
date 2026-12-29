@@ -21,7 +21,10 @@ const upload = multer({
 
 function uploadPhoto(req, res, next) {
   upload.single('photo')(req, res, (err) => {
-    if (err) return next(new ApiError(400, err.code === 'LIMIT_FILE_SIZE' ? `Photo is too large (max ${MAX_PHOTO_MB} MB)` : err.message));
+    if (err)
+      return next(
+        new ApiError(400, err.code === 'LIMIT_FILE_SIZE' ? `Photo is too large (max ${MAX_PHOTO_MB} MB)` : err.message),
+      );
     if (!req.file) return next(new ApiError(400, 'Upload a JPEG, PNG or WebP photo of the receipt.'));
     next();
   });

@@ -1,10 +1,7 @@
 import { CATEGORIES, UNITS } from '../constants';
 
-const inputBase = 'rounded-lg border border-gray-700 bg-gray-800 px-2 py-1.5 text-sm text-gray-100 outline-none focus:ring-2 focus:ring-green-700 transition';
-
 export default function ReceiptLine({ line, onChange }) {
-  const set = (field) => (e) =>
-    onChange({ ...line, [field]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const set = (field) => (e) => onChange({ ...line, [field]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   return (
     <div
@@ -37,7 +34,7 @@ export default function ReceiptLine({ line, onChange }) {
             onChange={set('name')}
             placeholder="Ingredient name"
             maxLength={100}
-            className={`${inputBase} col-span-6 sm:col-span-3`}
+            className="input input-sm col-span-6 sm:col-span-3"
           />
           <input
             type="number"
@@ -45,27 +42,29 @@ export default function ReceiptLine({ line, onChange }) {
             step="0.001"
             value={line.quantity}
             onChange={set('quantity')}
-            className={`${inputBase} col-span-2 sm:col-span-1`}
+            className="input input-sm col-span-2 sm:col-span-1"
           />
-          <select value={line.unit} onChange={set('unit')} className={`${inputBase} col-span-2 sm:col-span-1`}>
-            {UNITS.map((u) => <option key={u}>{u}</option>)}
+          <select value={line.unit} onChange={set('unit')} className="input input-sm col-span-2 sm:col-span-1">
+            {UNITS.map((u) => (
+              <option key={u}>{u}</option>
+            ))}
           </select>
           <input
             type="date"
             value={line.expiryDate}
             onChange={set('expiryDate')}
             title="Expiry date (optional)"
-            className={`${inputBase} col-span-2 sm:col-span-1`}
+            className="input input-sm col-span-2 sm:col-span-1"
           />
-          <select value={line.category} onChange={set('category')} className={`${inputBase} col-span-6`}>
-            {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+          <select value={line.category} onChange={set('category')} className="input input-sm col-span-6">
+            {CATEGORIES.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
           </select>
         </div>
       )}
 
-      {line.warnings?.length > 0 && (
-        <p className="text-xs text-yellow-600">{line.warnings.join(' · ')}</p>
-      )}
+      {line.warnings?.length > 0 && <p className="text-xs text-yellow-600">{line.warnings.join(' · ')}</p>}
     </div>
   );
 }

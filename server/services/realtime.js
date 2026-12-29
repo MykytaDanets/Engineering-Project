@@ -62,4 +62,9 @@ function notifyHousehold(householdId, userIds = []) {
   io.to(rooms).emit('household');
 }
 
-module.exports = { initRealtime, notifyChange, moveUserSockets, disconnectUser, notifyHousehold };
+//also closes the HTTP server, after the open requests are answered
+async function closeRealtime() {
+  await io?.close();
+}
+
+module.exports = { initRealtime, closeRealtime, notifyChange, moveUserSockets, disconnectUser, notifyHousehold };

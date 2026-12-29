@@ -11,7 +11,7 @@ function clearSession() {
 
 function logout() {
   clearSession();
-  window.location.replace('/login');//full reload, so nothing of this user stays in memory
+  window.location.replace('/login'); //full reload, so nothing of this user stays in memory
 }
 
 function storedUser() {
@@ -72,12 +72,8 @@ export function AuthProvider({ children }) {
       register: (name, email, password) => startSession('/auth/register', { name, email, password }),
       logout,
     }),
-    [user, isAuthLoading, sessionExpired, startSession]
+    [user, isAuthLoading, sessionExpired, startSession],
   );
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

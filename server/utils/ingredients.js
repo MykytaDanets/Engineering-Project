@@ -3,7 +3,9 @@ const { levenshtein, singular } = require('./text');
 const words = (list) => new Set(list.split(' '));
 
 //say nothing about which product it is
-const NEUTRAL = words('fresh organic large small medium big ripe raw cooked chopped diced sliced minced grated shredded crushed peeled frozen canned can jar pack packet dried whole boneless skinless lean extra virgin salted unsalted plain low reduced fat free nonfat skim skimmed semi light all purpose of a an the or and');
+const NEUTRAL = words(
+  'fresh organic large small medium big ripe raw cooked chopped diced sliced minced grated shredded crushed peeled frozen canned can jar pack packet dried whole boneless skinless lean extra virgin salted unsalted plain low reduced fat free nonfat skim skimmed semi light all purpose of a an the or and',
+);
 const COLORS = words('red white yellow brown');
 const COLOR_MATTERS = words('wine vinegar pepper sugar rice bean meat chocolate');
 
@@ -11,7 +13,9 @@ const COLOR_MATTERS = words('wine vinegar pepper sugar rice bean meat chocolate'
 const PARTS = words('breast thigh leg wing drumstick fillet steak mince clove leaf leave yolk white');
 
 //the last word alone doesn't name a product, "soy sauce" is not "tomato sauce"
-const VAGUE = words('sauce broth stock juice powder paste seed vinegar syrup seasoning extract mix spice jam soup flake dressing');
+const VAGUE = words(
+  'sauce broth stock juice powder paste seed vinegar syrup seasoning extract mix spice jam soup flake dressing',
+);
 
 //these words make it a different product
 const DIFFERENT = {
@@ -28,7 +32,11 @@ const DIFFERENT = {
 };
 
 function parse(name) {
-  const all = name.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean).map(singular);
+  const all = name
+    .toLowerCase()
+    .split(/[^\p{L}]+/u)
+    .filter(Boolean)
+    .map(singular);
   const head = all[all.length - 1] ?? '';
   const ignored = (w) => NEUTRAL.has(w) || (COLORS.has(w) && !COLOR_MATTERS.has(head));
   return { head, details: new Set(all.slice(0, -1).filter((w) => !ignored(w))) };
@@ -39,7 +47,12 @@ const isSubset = (small, big) => [...small].every((w) => big.has(w));
 
 //"chicken" is all of "chicken breast" except the part
 function isPartOf(whole, part) {
-  return PARTS.has(part.head) && part.details.has(whole.head) && isSubset(whole.details, part.details) && part.details.size === whole.details.size + 1;
+  return (
+    PARTS.has(part.head) &&
+    part.details.has(whole.head) &&
+    isSubset(whole.details, part.details) &&
+    part.details.size === whole.details.size + 1
+  );
 }
 
 function sameIngredient(nameA, nameB) {

@@ -9,7 +9,9 @@ function shoppingList(recipes, pantry = [], servings = 1) {
 }
 
 test('adds up the same ingredient from several meals', () => {
-  assert.deepEqual(shoppingList([recipe(1, [ingredient('rice', 200, 'g')]), recipe(2, [ingredient('rice', 0.3, 'kg')])]), ['rice 500 g']);
+  assert.deepEqual(shoppingList([recipe(1, [ingredient('rice', 200, 'g')]), recipe(2, [ingredient('rice', 0.3, 'kg')])]), [
+    'rice 500 g',
+  ]);
 });
 
 test('scales with servings', () => {
@@ -17,7 +19,10 @@ test('scales with servings', () => {
 });
 
 test('subtracts the pantry, also in other units', () => {
-  const list = shoppingList([recipe(1, [ingredient('milk', 1, 'L'), ingredient('egg', 100, 'g')])], [item('milk', 400, 'ml'), item('eggs', 6, 'pcs')]);
+  const list = shoppingList(
+    [recipe(1, [ingredient('milk', 1, 'L'), ingredient('egg', 100, 'g')])],
+    [item('milk', 400, 'ml'), item('eggs', 6, 'pcs')],
+  );
   assert.deepEqual(list, ['milk 600 ml']);
 });
 
@@ -26,7 +31,10 @@ test('expired food has to be bought again', () => {
 });
 
 test('the same stock is not used for two ingredients', () => {
-  const list = shoppingList([recipe(1, [ingredient('white rice', 400, 'g'), ingredient('brown rice', 400, 'g')])], [item('rice', 500, 'g')]);
+  const list = shoppingList(
+    [recipe(1, [ingredient('white rice', 400, 'g'), ingredient('brown rice', 400, 'g')])],
+    [item('rice', 500, 'g')],
+  );
   assert.deepEqual(list, ['brown rice 300 g']);
 });
 

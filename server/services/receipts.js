@@ -18,10 +18,16 @@ const MAX_STORE = 80;
 const MAX_LINE = 200;
 
 const normalizeStore = (s = '') =>
-  s.toLowerCase().replace(/[^a-z0-9ąćęłńóśźż]+/g, ' ').trim();
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9ąćęłńóśźż]+/g, ' ')
+    .trim();
 
 const normalizeText = (s = '') =>
-  s.toUpperCase().replace(/[^A-Z0-9ĄĆĘŁŃÓŚŹŻ%]+/g, ' ').trim();
+  s
+    .toUpperCase()
+    .replace(/[^A-Z0-9ĄĆĘŁŃÓŚŹŻ%]+/g, ' ')
+    .trim();
 
 const round = (n) => Math.round(n * 100) / 100;
 
@@ -37,8 +43,7 @@ async function readReceipt(buffer, mimeType, { useAi = true } = {}) {
   return { ...(await readReceiptWithOcr(buffer)), reader: 'ocr' };
 }
 
-const foldText = (s) =>
-  s.replace(/[ĄĆĘŁŃÓŚŹŻ]/g, (c) => 'ACELNOSZZ'['ĄĆĘŁŃÓŚŹŻ'.indexOf(c)]).replace(/\s+/g, '');
+const foldText = (s) => s.replace(/[ĄĆĘŁŃÓŚŹŻ]/g, (c) => 'ACELNOSZZ'['ĄĆĘŁŃÓŚŹŻ'.indexOf(c)]).replace(/\s+/g, '');
 
 function closestEntry(text, entries) {
   const target = foldText(text);
@@ -116,7 +121,11 @@ async function learnCorrections(store, items, userId) {
   const corrections = items.filter((i) => i.corrected && normalizeText(i.text));
   if (!key || !corrections.length) return 0;
 
-  await saveCorrections(key, corrections.map((i) => ({ text: normalizeText(i.text), name: i.name.trim(), category: i.category })), userId);
+  await saveCorrections(
+    key,
+    corrections.map((i) => ({ text: normalizeText(i.text), name: i.name.trim(), category: i.category })),
+    userId,
+  );
   return corrections.length;
 }
 
@@ -134,7 +143,8 @@ async function scanReceipt(user, household, photo) {
     photo.buffer = null;
   }
   if (useAi && receipt.reader !== 'ai') await refundUsage(user, 'receipts');
-  if (!receipt.lines.length) throw new ApiError(422, 'No products found on this photo. Try again with the whole receipt in good light.');
+  if (!receipt.lines.length)
+    throw new ApiError(422, 'No products found on this photo. Try again with the whole receipt in good light.');
 
   const people = [user._id, ...(household?.members.map((m) => m.userId) ?? [])];
   return { ...(await prepareReceipt(receipt, people)), basic: !useAi };

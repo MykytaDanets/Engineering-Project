@@ -5,7 +5,7 @@ const memberSchema = new mongoose.Schema(
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     joinedAt: { type: Date, default: Date.now },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const householdSchema = new mongoose.Schema(
@@ -14,10 +14,10 @@ const householdSchema = new mongoose.Schema(
     ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     inviteCode: { type: String, required: true, unique: true },
     members: [memberSchema],
-    invitesDay: { type: String, default: '' },//YYYY-MM-DD
+    invitesDay: { type: String, default: '' }, //YYYY-MM-DD
     invitesSent: { type: Number, default: 0 },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.model('Household', householdSchema);

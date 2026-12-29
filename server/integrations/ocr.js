@@ -3,11 +3,27 @@ const path = require('path');
 const sharp = require('sharp');
 const { createWorker } = require('tesseract.js');
 
-const STORES = ['Biedronka', 'Lidl', 'Żabka', 'Kaufland', 'Carrefour', 'Auchan', 'Netto', 'Dino', 'Stokrotka', 'Aldi', 'Rossmann', 'Lewiatan', 'Polomarket', 'Intermarche', 'Tesco'];
+const STORES = [
+  'Biedronka',
+  'Lidl',
+  'Żabka',
+  'Kaufland',
+  'Carrefour',
+  'Auchan',
+  'Netto',
+  'Dino',
+  'Stokrotka',
+  'Aldi',
+  'Rossmann',
+  'Lewiatan',
+  'Polomarket',
+  'Intermarche',
+  'Tesco',
+];
 
 const OCR_WIDTH = 1800;
 const THRESHOLD = 160;
-const PAGE_MODE = '4';//single column of text
+const PAGE_MODE = '4'; //single column of text
 const MAX_OCR_JOBS = 2;
 
 const TOTAL_LINE = /\b(SU[MK]A?|RAZEM|TOTAL|DO ZAP[ŁL]ATY)\b/i;
@@ -35,7 +51,10 @@ function cleanName(text) {
 }
 
 function parseReceiptText(rawText) {
-  const lines = rawText.split('\n').map((l) => l.trim()).filter(Boolean);
+  const lines = rawText
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
   const store = findStore(lines);
   const items = [];
   let total = 0;
@@ -79,19 +98,14 @@ function parseReceiptText(rawText) {
     });
   }
 
-  items.forEach((i) => { i.price = Math.round(i.price * 100) / 100; });
+  items.forEach((i) => {
+    i.price = Math.round(i.price * 100) / 100;
+  });
   return { store, date: '', total, lines: items };
 }
 
 function prepareImage(buffer) {
-  return sharp(buffer)
-    .rotate()
-    .grayscale()
-    .normalize()
-    .resize({ width: OCR_WIDTH })
-    .threshold(THRESHOLD)
-    .png()
-    .toBuffer();
+  return sharp(buffer).rotate().grayscale().normalize().resize({ width: OCR_WIDTH }).threshold(THRESHOLD).png().toBuffer();
 }
 
 let running = 0;

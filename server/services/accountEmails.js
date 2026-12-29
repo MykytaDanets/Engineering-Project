@@ -17,8 +17,11 @@ async function sendTokenEmail(kind, user) {
   const now = Date.now();
 
   const { modifiedCount } = await User.updateOne(
-    { _id: user._id, $or: [{ [`${field}.sentAt`]: { $exists: false } }, { [`${field}.sentAt`]: { $lt: new Date(now - RESEND_AFTER_MS) } }] },
-    { $set: { [field]: { hash, expires: new Date(now + validMs), sentAt: new Date(now) } } }
+    {
+      _id: user._id,
+      $or: [{ [`${field}.sentAt`]: { $exists: false } }, { [`${field}.sentAt`]: { $lt: new Date(now - RESEND_AFTER_MS) } }],
+    },
+    { $set: { [field]: { hash, expires: new Date(now + validMs), sentAt: new Date(now) } } },
   );
   if (!modifiedCount) return false;
 

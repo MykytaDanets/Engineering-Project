@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { resendVerification } from '../api/account';
 import { useAuth } from '../hooks/useAuth';
+import { errorText } from '../utils/errorText';
 
 export default function VerifyEmailNotice() {
   const { user } = useAuth();
@@ -13,11 +14,15 @@ export default function VerifyEmailNotice() {
         {resend.isSuccess ? (
           <span className="font-semibold">Sent again.</span>
         ) : (
-          <button onClick={() => resend.mutate()} disabled={resend.isPending} className="font-semibold underline underline-offset-2 disabled:opacity-50">
+          <button
+            onClick={() => resend.mutate()}
+            disabled={resend.isPending}
+            className="font-semibold underline underline-offset-2 disabled:opacity-50"
+          >
             {resend.isPending ? 'Sending…' : 'Send again'}
           </button>
         )}
-        {resend.isError && <span className="ml-1">{resend.error?.response?.data?.message || 'Could not send it.'}</span>}
+        {resend.isError && <span className="ml-1">{errorText(resend.error, 'Could not send it.')}</span>}
       </p>
     </div>
   );

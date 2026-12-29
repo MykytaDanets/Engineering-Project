@@ -16,7 +16,9 @@ export function usePlan(options = {}) {
   return { ...query, isPremium: query.data?.plan === 'premium' };
 }
 
-const redirect = ({ url }) => { window.location.href = url; };
+const redirect = ({ url }) => {
+  window.location.href = url;
+};
 
 export function useCheckout() {
   return useMutation({ mutationFn: createCheckout, onSuccess: redirect });

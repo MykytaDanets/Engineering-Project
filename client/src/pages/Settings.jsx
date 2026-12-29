@@ -8,11 +8,10 @@ import { usePlan } from '../hooks/usePlan';
 import { useOnline } from '../hooks/useOnline';
 import { getMe, updateMe } from '../api/household';
 import { THEMES, getTheme, setTheme } from '../theme';
+import { errorText } from '../utils/errorText';
 
-const card = 'rounded-2xl bg-gray-900 border border-gray-800 p-5 flex flex-col gap-3';
 const heading = 'text-sm font-semibold text-gray-200';
 const textLink = 'text-green-600 hover:text-green-500';
-const errorText = (err) => err?.response?.data?.message || 'Something went wrong';
 
 function Choices({ options, value, onChange }) {
   return (
@@ -36,9 +35,16 @@ function Choices({ options, value, onChange }) {
 function Appearance() {
   const [theme, setChoice] = useState(getTheme);
   return (
-    <section className={card}>
+    <section className="card p-5 flex flex-col gap-3">
       <h2 className={heading}>Appearance</h2>
-      <Choices options={THEMES} value={theme} onChange={(t) => { setTheme(t); setChoice(t); }} />
+      <Choices
+        options={THEMES}
+        value={theme}
+        onChange={(t) => {
+          setTheme(t);
+          setChoice(t);
+        }}
+      />
     </section>
   );
 }
@@ -53,7 +59,7 @@ function Reminders({ online }) {
   });
 
   return (
-    <section className={card}>
+    <section className="card p-5 flex flex-col gap-3">
       <h2 className={heading}>Expiry reminders</h2>
       {isPremium ? (
         <label className="flex items-start gap-3 text-sm text-gray-400">
@@ -68,7 +74,11 @@ function Reminders({ online }) {
         </label>
       ) : (
         <p className="text-sm text-gray-500">
-          Email reminders before food expires are part of <Link to="/pricing" className={textLink}>Premium</Link>.
+          Email reminders before food expires are part of{' '}
+          <Link to="/pricing" className={textLink}>
+            Premium
+          </Link>
+          .
         </p>
       )}
       {update.isError && <p className="text-sm text-red-400">{errorText(update.error)}</p>}
@@ -90,7 +100,11 @@ export default function Settings() {
         <ChangePassword online={online} />
         <ExportData online={online} />
         <DeleteAccount online={online} />
-        <p className="text-center text-sm"><Link to="/privacy" className="text-gray-500 hover:underline">Privacy</Link></p>
+        <p className="text-center text-sm">
+          <Link to="/privacy" className="text-gray-500 hover:underline">
+            Privacy
+          </Link>
+        </p>
       </main>
     </div>
   );

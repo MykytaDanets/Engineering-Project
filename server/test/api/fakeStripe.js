@@ -46,7 +46,9 @@ function createFakeStripe() {
           state.sessions.set(session.id, session);
           return session;
         },
-        list: async ({ customer, status }) => ({ data: [...state.sessions.values()].filter((s) => s.customer === customer && s.status === status) }),
+        list: async ({ customer, status }) => ({
+          data: [...state.sessions.values()].filter((s) => s.customer === customer && s.status === status),
+        }),
         expire: async (key) => Object.assign(get(state.sessions, key), { status: 'expired' }),
       },
     },

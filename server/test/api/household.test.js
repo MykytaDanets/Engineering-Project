@@ -26,7 +26,9 @@ describe('membership', () => {
   test('starting one needs Premium, joining does not', async () => {
     const free = await newUser();
     assert.equal((await free.post('/household', { name: 'X' })).body.code, 'PREMIUM_REQUIRED');
-    const { members: [member] } = await householdOf();
+    const {
+      members: [member],
+    } = await householdOf();
     assert.deepEqual(await names(member), ['Shared milk']);
     assert.equal((await member.get('/billing/status')).body.viaHousehold, true);
   });
@@ -39,7 +41,10 @@ describe('membership', () => {
   });
 
   test('a member who leaves gets the own pantry back', async () => {
-    const { members: [member], owner } = await householdOf();
+    const {
+      members: [member],
+      owner,
+    } = await householdOf();
     await member.post('/household/leave');
     assert.deepEqual(await names(member), ['Own bread']);
     assert.deepEqual(await names(owner), ['Shared milk']);
@@ -47,7 +52,10 @@ describe('membership', () => {
   });
 
   test('when the owner leaves, the next member takes over', async () => {
-    const { owner, members: [member] } = await householdOf();
+    const {
+      owner,
+      members: [member],
+    } = await householdOf();
     await owner.post('/household/leave');
     const { household } = (await member.get('/household')).body;
     assert.equal(household.isOwner, true);
@@ -62,7 +70,11 @@ describe('membership', () => {
   });
 
   test('only the owner removes members and changes the code', async () => {
-    const { owner, members: [member], inviteCode } = await householdOf();
+    const {
+      owner,
+      members: [member],
+      inviteCode,
+    } = await householdOf();
     assert.equal((await member.delete(`/household/members/${owner.id}`)).status, 403);
     assert.equal((await member.post('/household/invite')).status, 403);
     assert.notEqual((await owner.post('/household/invite')).body.household.inviteCode, inviteCode);
@@ -82,14 +94,18 @@ describe('invite emails', () => {
 
   test('at most 10 a day', async () => {
     const { owner } = await householdOf();
-    for (let i = 0; i < 10; i++) assert.equal((await owner.post('/household/invite-email', { email: `f${i}@example.com` })).status, 200);
+    for (let i = 0; i < 10; i++)
+      assert.equal((await owner.post('/household/invite-email', { email: `f${i}@example.com` })).status, 200);
     assert.equal((await owner.post('/household/invite-email', { email: 'f11@example.com' })).status, 429);
   });
 });
 
 describe('account data', () => {
   test('the export has no secrets and no data about other members', async () => {
-    const { owner, members: [member] } = await householdOf();
+    const {
+      owner,
+      members: [member],
+    } = await householdOf();
     const { body } = await member.get('/auth/me/export');
     assert.equal(body.pantry.items[0].name, 'Own bread');
     assert.equal(body.household.pantry.items[0].name, 'Shared milk');
@@ -99,7 +115,10 @@ describe('account data', () => {
   });
 
   test('deleting needs the password and keeps what others share', async () => {
-    const { owner, members: [member] } = await householdOf();
+    const {
+      owner,
+      members: [member],
+    } = await householdOf();
     assert.equal((await owner.delete('/auth/me', { password: 'wrong' })).status, 403);
     assert.equal((await owner.delete('/auth/me', { password: PASSWORD })).status, 200);
     assert.equal((await owner.get('/pantry')).status, 401);

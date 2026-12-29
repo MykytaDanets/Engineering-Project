@@ -33,7 +33,12 @@ replaceModule('gemini.js', {
   },
 });
 replaceModule('ocr.js', {
-  readReceiptWithOcr: async () => ({ store: 'Lidl', date: '', total: 5, lines: [{ ...line('SER GOUOA', 'ser gouoa'), source: 'ocr' }] }),
+  readReceiptWithOcr: async () => ({
+    store: 'Lidl',
+    date: '',
+    total: 5,
+    lines: [{ ...line('SER GOUOA', 'ser gouoa'), source: 'ocr' }],
+  }),
 });
 
 //nothing in the tests may reach the internet
@@ -108,7 +113,9 @@ async function call(method, url, { token, body, headers, from } = {}) {
   let data = text;
   try {
     data = JSON.parse(text);
-  } catch { /* redirects have no JSON */ }
+  } catch {
+    /* redirects have no JSON */
+  }
   return { status: res.status, body: data, headers: res.headers };
 }
 
@@ -125,13 +132,23 @@ let userNo = 0;
 async function newUser({ premium = false, verified = true, ...fields } = {}) {
   const email = `user${++userNo}@example.com`;
   const { body } = await call('POST', '/auth/register', { body: { name: `User ${userNo}`, email, password: PASSWORD } });
-  await mailTo(email, 'Confirm');//sent in the background, must not turn up later in a test
-  await User.updateOne({ _id: body.user.id }, { $set: { emailVerified: verified, ...(premium && { subscriptionStatus: 'active' }), ...fields } });
+  await mailTo(email, 'Confirm'); //sent in the background, must not turn up later in a test
+  await User.updateOne(
+    { _id: body.user.id },
+    { $set: { emailVerified: verified, ...(premium && { subscriptionStatus: 'active' }), ...fields } },
+  );
   const as = (method) => (url, data) => call(method, url, { token: body.token, body: data });
   return {
-    id: body.user.id, email, token: body.token,
-    get: as('GET'), post: as('POST'), put: as('PUT'), patch: as('PATCH'), delete: as('DELETE'),
-    setTokenAge: (field, seconds) => User.updateOne({ _id: body.user.id }, { $set: { [`${field}.sentAt`]: new Date(Date.now() - seconds * 1000) } }),
+    id: body.user.id,
+    email,
+    token: body.token,
+    get: as('GET'),
+    post: as('POST'),
+    put: as('PUT'),
+    patch: as('PATCH'),
+    delete: as('DELETE'),
+    setTokenAge: (field, seconds) =>
+      User.updateOne({ _id: body.user.id }, { $set: { [`${field}.sentAt`]: new Date(Date.now() - seconds * 1000) } }),
     load: () => User.findById(body.user.id).select('+resetToken +verifyToken'),
   };
 }
@@ -150,9 +167,31 @@ const inDays = (days) => new Date(Date.now() + days * 86400000).toISOString().sl
 const food = (name, extra = {}) => ({ name, quantity: 1, unit: 'pcs', category: 'Other', ...extra });
 
 const rawRecipe = (id, ingredients, extra = {}) => ({
-  id, title: `Recipe ${id}`, image: 'https://img.test/a.jpg', servings: 1, readyInMinutes: 20, summary: '', instructions: 'Cook.',
+  id,
+  title: `Recipe ${id}`,
+  image: 'https://img.test/a.jpg',
+  servings: 1,
+  readyInMinutes: 20,
+  summary: '',
+  instructions: 'Cook.',
   extendedIngredients: ingredients.map(([name, amount, unit]) => ({ name, amount, unit, aisle: 'Produce', original: name })),
   ...extra,
 });
 
-module.exports = { useApi, call, scanPhoto, reader, newUser, mails, resend, mailTo, tokenIn, stripe, spoonacular, rawRecipe, food, inDays, PASSWORD };
+module.exports = {
+  useApi,
+  call,
+  scanPhoto,
+  reader,
+  newUser,
+  mails,
+  resend,
+  mailTo,
+  tokenIn,
+  stripe,
+  spoonacular,
+  rawRecipe,
+  food,
+  inDays,
+  PASSWORD,
+};

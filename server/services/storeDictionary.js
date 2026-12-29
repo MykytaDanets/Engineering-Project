@@ -1,6 +1,6 @@
 const StoreDictionary = require('../models/StoreDictionary');
 
-const MIN_AGREEING = 2;//different people before a correction is used for everyone
+const MIN_AGREEING = 2; //different people before a correction is used for everyone
 
 const same = (a, b) => String(a) === String(b);
 
@@ -32,10 +32,12 @@ function resolveEntry(entry, people) {
 }
 
 async function saveCorrections(store, corrections, userId) {
-  await StoreDictionary.bulkWrite(corrections.flatMap(({ text, name, category }) => [
-    { updateOne: { filter: { store, text }, update: { $pull: { corrections: { userId } } } } },
-    { updateOne: { filter: { store, text }, update: { $push: { corrections: { userId, name, category } } }, upsert: true } },
-  ]));
+  await StoreDictionary.bulkWrite(
+    corrections.flatMap(({ text, name, category }) => [
+      { updateOne: { filter: { store, text }, update: { $pull: { corrections: { userId } } } } },
+      { updateOne: { filter: { store, text }, update: { $push: { corrections: { userId, name, category } } }, upsert: true } },
+    ]),
+  );
 }
 
 const madeBy = (userId) => ({ $or: [{ 'corrections.userId': userId }, { updatedBy: userId }] });

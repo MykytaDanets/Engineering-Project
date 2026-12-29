@@ -16,12 +16,14 @@ const PUBLIC = [
 ];
 
 const endpoints = Object.entries(app.routers).flatMap(([base, router]) =>
-  router.stack.filter((layer) => layer.route).flatMap(({ route }) =>
-    Object.keys(route.methods).map((method) => ({
-      method: method.toUpperCase(),
-      path: `${base.replace('/api', '')}${route.path}`.replace(/\/$/, ''),
-    }))
-  )
+  router.stack
+    .filter((layer) => layer.route)
+    .flatMap(({ route }) =>
+      Object.keys(route.methods).map((method) => ({
+        method: method.toUpperCase(),
+        path: `${base.replace('/api', '')}${route.path}`.replace(/\/$/, ''),
+      })),
+    ),
 );
 
 const nameOf = ({ method, path }) => `${method} ${path}`;
@@ -29,7 +31,10 @@ const urlOf = ({ path }) => path.replace(/:\w+/g, '1');
 
 test('finds the endpoints', () => {
   assert.ok(endpoints.length > 40);
-  assert.deepEqual(PUBLIC.filter((name) => !endpoints.some((e) => nameOf(e) === name)), []);
+  assert.deepEqual(
+    PUBLIC.filter((name) => !endpoints.some((e) => nameOf(e) === name)),
+    [],
+  );
 });
 
 test('only the public endpoints work without signing in', async () => {
@@ -54,7 +59,8 @@ test('the whole planner and shopping list are only for Premium', async () => {
 test('one user can send 300 requests a minute, others are not affected', async () => {
   const [user, other] = [await newUser(), await newUser()];
   const statuses = [];
-  for (let i = 0; i < 10; i++) statuses.push(...await Promise.all(Array.from({ length: 30 }, () => user.get('/auth/me').then((r) => r.status))));
+  for (let i = 0; i < 10; i++)
+    statuses.push(...(await Promise.all(Array.from({ length: 30 }, () => user.get('/auth/me').then((r) => r.status)))));
   assert.ok(statuses.every((status) => status === 200));
   assert.equal((await user.get('/pantry')).status, 429);
   assert.equal((await other.get('/pantry')).status, 200);

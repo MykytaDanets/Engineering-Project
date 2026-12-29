@@ -10,8 +10,9 @@ async function loadScope(req, _res, next) {
   const user = req.account;
   const household = user.householdId ? await Household.findById(user.householdId) : null;
   if (household && !ownPremium(user)) {
-    const members = await User.find({ _id: { $in: household.members.map((m) => m.userId) } })
-      .select('subscriptionStatus graceUntil');
+    const members = await User.find({ _id: { $in: household.members.map((m) => m.userId) } }).select(
+      'subscriptionStatus graceUntil',
+    );
     user.$locals.householdPremium = members.some(ownPremium);
   }
 
@@ -56,5 +57,11 @@ function requireJobSecret(req, _res, next) {
 }
 
 module.exports = {
-  loadScope, requirePremium, requireHousehold, requireNoHousehold, requireHouseholdOwner, requireConfirmedEmail, requireJobSecret,
+  loadScope,
+  requirePremium,
+  requireHousehold,
+  requireNoHousehold,
+  requireHouseholdOwner,
+  requireConfirmedEmail,
+  requireJobSecret,
 };

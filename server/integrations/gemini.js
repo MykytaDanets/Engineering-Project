@@ -73,13 +73,12 @@ async function readReceiptWithAi(buffer, mimeType) {
 async function callModel(model, buffer, mimeType) {
   const response = await gemini().models.generateContent({
     model,
-    contents: [{
-      role: 'user',
-      parts: [
-        { inlineData: { mimeType, data: buffer.toString('base64') } },
-        { text: PROMPT },
-      ],
-    }],
+    contents: [
+      {
+        role: 'user',
+        parts: [{ inlineData: { mimeType, data: buffer.toString('base64') } }, { text: PROMPT }],
+      },
+    ],
     config: {
       responseMimeType: 'application/json',
       responseJsonSchema: SCHEMA,

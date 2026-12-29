@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const entrySchema = new mongoose.Schema({
-  day: { type: Number, required: true, min: 0, max: 6 },//0 = Monday
+  day: { type: Number, required: true, min: 0, max: 6 }, //0 = Monday
   recipeId: { type: Number, required: true },
   title: { type: String, required: true },
   image: { type: String, default: '' },
@@ -12,10 +12,10 @@ const entrySchema = new mongoose.Schema({
 const mealPlanSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    weekStart: { type: String, required: true },//Monday, YYYY-MM-DD
+    weekStart: { type: String, required: true }, //Monday, YYYY-MM-DD
     entries: [entrySchema],
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 mealPlanSchema.index({ userId: 1, weekStart: 1 }, { unique: true });

@@ -6,7 +6,7 @@ const emailTokenSchema = new mongoose.Schema(
     expires: { type: Date },
     sentAt: { type: Date },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const userSchema = new mongoose.Schema(
@@ -31,7 +31,7 @@ const userSchema = new mongoose.Schema(
     },
 
     tokenVersion: { type: Number, default: 0 },
-    emailVerified: { type: Boolean },//missing on accounts from before verification, they count as verified
+    emailVerified: { type: Boolean }, //missing on accounts from before verification, they count as verified
     verifyToken: { type: emailTokenSchema, select: false },
     resetToken: { type: emailTokenSchema, select: false },
 
@@ -41,7 +41,7 @@ const userSchema = new mongoose.Schema(
     currentPeriodEnd: { type: Date },
     cancelAtPeriodEnd: { type: Boolean, default: false },
     graceUntil: { type: Date },
-    failedInvoiceId: { type: String },//already emailed about it
+    failedInvoiceId: { type: String }, //already emailed about it
 
     householdId: { type: mongoose.Schema.Types.ObjectId, ref: 'Household', default: null },
     emailReminders: { type: Boolean, default: true },
@@ -53,13 +53,13 @@ const userSchema = new mongoose.Schema(
     },
 
     usage: {
-      searchesDay: { type: String, default: '' },//YYYY-MM-DD
+      searchesDay: { type: String, default: '' }, //YYYY-MM-DD
       searchesCount: { type: Number, default: 0 },
-      receiptsMonth: { type: String, default: '' },//YYYY-MM
+      receiptsMonth: { type: String, default: '' }, //YYYY-MM
       receiptsCount: { type: Number, default: 0 },
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.model('User', userSchema);

@@ -109,13 +109,13 @@ stripe listen --forward-to localhost:5000/api/billing/webhook --events checkout.
 cd server && npm test
 ```
 
-They need no database or API keys. The route tests use an in-memory MongoDB, which is downloaded on the first run. GitHub runs the tests, the client lint and the build on every push.
+They need no database or API keys. `npm run lint` and `npm run format` work in both folders. The route tests use an in-memory MongoDB, which is downloaded on the first run. GitHub runs the tests, the client lint and the build on every push.
 
 ---
 
 ## Deployment
 
-- **Vercel:** root directory `client`, variable `VITE_API_URL` set to the backend address
+- **Vercel:** root directory `client`, variable `VITE_API_URL` set to the backend address. The same address has to be in `connect-src` in `client/vercel.json` (once with `https://`, once with `wss://`), otherwise the browser blocks the API
 - **Render:** root directory `server`, start command `npm start`, the variables above with `CLIENT_URL` set to the frontend address
 - **Stripe:** a webhook for the events above to `https://<backend>/api/billing/webhook`
 - **GitHub Actions:** secrets `API_URL` (backend address) and `JOB_SECRET` (same value as on Render). [The workflow](.github/workflows/expiry-reminders.yml) sends the expiry reminders every day at 06:00 UTC

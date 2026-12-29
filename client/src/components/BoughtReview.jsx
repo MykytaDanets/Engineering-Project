@@ -2,7 +2,7 @@ import { useState } from 'react';
 import ReceiptLine from './ReceiptLine';
 import { formatQuantity, capitalize } from '../utils/format';
 
-const SHOP_UNITS = { tsp: 4.93, tbsp: 14.79, cup: 240 };//ml per unit
+const SHOP_UNITS = { tsp: 4.93, tbsp: 14.79, cup: 240 }; //ml per unit
 
 function toEditable(item) {
   const ml = SHOP_UNITS[item.unit];
@@ -67,23 +67,18 @@ export default function BoughtReview({ items, onMove, onCancel, onDone }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        {lines.map((line) => <ReceiptLine key={line.id} line={line} onChange={updateLine} />)}
+        {lines.map((line) => (
+          <ReceiptLine key={line.id} line={line} onChange={updateLine} />
+        ))}
       </div>
 
       {error && <p className="text-sm text-red-400">{error}</p>}
 
       <div className="flex flex-wrap gap-2">
-        <button
-          onClick={handleMove}
-          disabled={saving}
-          className="rounded-lg bg-green-800 px-5 py-2.5 text-sm font-semibold text-green-100 hover:bg-green-700 disabled:opacity-50 transition"
-        >
+        <button onClick={handleMove} disabled={saving} className="btn btn-primary btn-lg">
           {saving ? 'Saving…' : adding ? `Add ${adding} item${adding === 1 ? '' : 's'} to pantry` : 'Remove from list'}
         </button>
-        <button
-          onClick={onCancel}
-          className="rounded-lg border border-gray-700 px-4 py-2 text-sm text-gray-400 hover:bg-gray-800 transition"
-        >
+        <button onClick={onCancel} className="btn btn-secondary">
           Back to list
         </button>
       </div>

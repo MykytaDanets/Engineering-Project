@@ -11,10 +11,9 @@ import { isUnreachable } from '../api/connection';
 import { mondayOf, shortDate } from '../utils/week';
 import { formatQuantity, capitalize } from '../utils/format';
 import { UNITS } from '../constants';
+import { errorText } from '../utils/errorText';
 
 const MAX_ITEMS = 300;
-const inputBase = 'rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-gray-100 outline-none focus:ring-2 focus:ring-green-700';
-const errorText = (err) => err?.response?.data?.message || err?.message || 'Something went wrong';
 const timeOf = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -32,13 +31,17 @@ function SyncStatus({ online, pending, syncing, syncError, syncedAt, onRetry }) 
     return (
       <p className="text-xs text-red-400">
         Could not sync: {errorText(syncError)}{' '}
-        <button onClick={onRetry} className="text-green-600 hover:text-green-500">Try again</button>
+        <button onClick={onRetry} className="text-green-600 hover:text-green-500">
+          Try again
+        </button>
       </p>
     );
   }
   return (
     <p className="text-xs text-gray-500">
-      {syncing || pending ? `Syncing${pending ? ` ${plural(pending, 'change')}` : ''}…` : `Saved on this device · synced ${timeOf(syncedAt)}`}
+      {syncing || pending
+        ? `Syncing${pending ? ` ${plural(pending, 'change')}` : ''}…`
+        : `Saved on this device · synced ${timeOf(syncedAt)}`}
     </p>
   );
 }
@@ -68,7 +71,7 @@ function AddItemForm({ onAdd }) {
         onChange={(e) => setForm({ ...form, name: e.target.value })}
         placeholder="Add an item, e.g. Toilet paper"
         maxLength={100}
-        className={`${inputBase} w-full min-w-0 sm:w-auto sm:flex-1`}
+        className="input w-full min-w-0 sm:w-auto sm:flex-1"
       />
       <input
         type="number"
@@ -76,17 +79,15 @@ function AddItemForm({ onAdd }) {
         step="0.1"
         value={form.quantity}
         onChange={(e) => setForm({ ...form, quantity: e.target.value })}
-        className={`${inputBase} w-20`}
+        className="input w-20"
         aria-label="Quantity"
       />
-      <select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className={inputBase} aria-label="Unit">
-        {UNITS.map((u) => <option key={u}>{u}</option>)}
+      <select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="input" aria-label="Unit">
+        {UNITS.map((u) => (
+          <option key={u}>{u}</option>
+        ))}
       </select>
-      <button
-        type="submit"
-        disabled={!form.name.trim()}
-        className="rounded-lg bg-green-800 px-4 py-2 text-sm font-semibold text-green-100 hover:bg-green-700 disabled:opacity-50 transition"
-      >
+      <button type="submit" disabled={!form.name.trim()} className="btn btn-primary">
         Add
       </button>
     </form>
@@ -106,12 +107,16 @@ function ShoppingBoard() {
   if (!loaded || (!list && online && !syncError)) return <p className="text-sm text-gray-500 text-center py-8">Loading list…</p>;
   if (!list) {
     return (
-      <div className="rounded-2xl bg-gray-900 border border-gray-800 p-8 text-center flex flex-col items-center gap-2">
+      <div className="card p-8 text-center flex flex-col items-center gap-2">
         <p className="font-medium text-gray-300">No list saved on this device yet</p>
         <p className="text-sm text-gray-500">
           {online ? errorText(syncError) : 'Open this page once while online and the list will be kept here for offline use.'}
         </p>
-        {online && <button onClick={sync} className="text-sm text-green-600 hover:text-green-500">Try again</button>}
+        {online && (
+          <button onClick={sync} className="text-sm text-green-600 hover:text-green-500">
+            Try again
+          </button>
+        )}
       </div>
     );
   }
@@ -131,7 +136,10 @@ function ShoppingBoard() {
         items={items.filter((i) => i.checked)}
         onMove={queue}
         onCancel={() => setReviewing(false)}
-        onDone={(count) => { setMoved({ count, offline: !online }); setReviewing(false); }}
+        onDone={(count) => {
+          setMoved({ count, offline: !online });
+          setReviewing(false);
+        }}
       />
     );
   }
@@ -144,7 +152,11 @@ function ShoppingBoard() {
         <p className="text-sm text-gray-500">
           For the week of {shortDate(list.weekStart)}.{' '}
           {online && (
-            <button onClick={() => regenerate.mutate()} disabled={regenerate.isPending} className="text-green-600 hover:text-green-500 disabled:opacity-50">
+            <button
+              onClick={() => regenerate.mutate()}
+              disabled={regenerate.isPending}
+              className="text-green-600 hover:text-green-500 disabled:opacity-50"
+            >
               {regenerate.isPending ? 'Updating…' : 'Update from plan'}
             </button>
           )}
@@ -156,24 +168,34 @@ function ShoppingBoard() {
       {regenerate.isError && <p className="text-sm text-red-400">{errorText(regenerate.error)}</p>}
       {moved?.count > 0 && (
         <p className="text-sm text-green-600">
-          {plural(moved.count, 'item')} {moved.offline ? 'will be added to your pantry when you’re back online.' : 'added to your pantry.'}
+          {plural(moved.count, 'item')}{' '}
+          {moved.offline ? 'will be added to your pantry when you’re back online.' : 'added to your pantry.'}
         </p>
       )}
 
       {items.length === 0 ? (
-        <div className="rounded-2xl bg-gray-900 border border-gray-800 p-10 text-center">
+        <div className="card p-10 text-center">
           <p className="font-medium text-gray-300">Your shopping list is empty</p>
           <p className="text-sm mt-1 text-gray-500">
-            Plan some meals in the <Link to="/planner" className="text-green-600 hover:text-green-500">planner</Link> and make a list from it.
+            Plan some meals in the{' '}
+            <Link to="/planner" className="text-green-600 hover:text-green-500">
+              planner
+            </Link>{' '}
+            and make a list from it.
           </p>
         </div>
       ) : (
         <>
           <div className="flex flex-col gap-1">
             <div className="h-2 overflow-hidden rounded-full bg-gray-800">
-              <div className="h-full rounded-full bg-green-700 transition-all" style={{ width: `${(checked / items.length) * 100}%` }} />
+              <div
+                className="h-full rounded-full bg-green-700 transition-all"
+                style={{ width: `${(checked / items.length) * 100}%` }}
+              />
             </div>
-            <p className="text-xs text-gray-500">{checked} of {items.length} ticked</p>
+            <p className="text-xs text-gray-500">
+              {checked} of {items.length} ticked
+            </p>
           </div>
 
           {groupByAisle(items).map(([aisle, aisleItems]) => (
@@ -181,7 +203,10 @@ function ShoppingBoard() {
               <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2 px-1">{aisle}</h2>
               <div className="flex flex-col gap-1.5">
                 {aisleItems.map((item) => (
-                  <div key={item._id} className="flex items-center gap-3 rounded-xl bg-gray-900 border border-gray-800 px-4 py-2.5">
+                  <div
+                    key={item._id}
+                    className="flex items-center gap-3 rounded-xl bg-gray-900 border border-gray-800 px-4 py-2.5"
+                  >
                     <input
                       type="checkbox"
                       checked={item.checked}
@@ -193,10 +218,18 @@ function ShoppingBoard() {
                       <span className="text-sm font-medium text-gray-100">{capitalize(item.name)}</span>
                       <span className="ml-2 text-sm text-gray-500">{formatQuantity(item.quantity, item.unit)}</span>
                       {(item.recipes.length > 0 || item.note) && (
-                        <p className="truncate text-xs text-gray-500">{[item.note, item.recipes.join(', ')].filter(Boolean).join(' · ')}</p>
+                        <p className="truncate text-xs text-gray-500">
+                          {[item.note, item.recipes.join(', ')].filter(Boolean).join(' · ')}
+                        </p>
                       )}
                     </div>
-                    <button onClick={() => run({ type: 'remove', id: item._id })} className="-mr-2 p-2 text-xs text-gray-500 hover:text-red-400" aria-label={`Remove ${item.name}`}>✕</button>
+                    <button
+                      onClick={() => run({ type: 'remove', id: item._id })}
+                      className="-mr-2 p-2 text-xs text-gray-500 hover:text-red-400"
+                      aria-label={`Remove ${item.name}`}
+                    >
+                      ✕
+                    </button>
                   </div>
                 ))}
               </div>
@@ -205,17 +238,16 @@ function ShoppingBoard() {
 
           <div className="flex flex-wrap gap-2">
             <button
-              onClick={() => { setMoved(null); setReviewing(true); }}
+              onClick={() => {
+                setMoved(null);
+                setReviewing(true);
+              }}
               disabled={!checked}
-              className="rounded-lg bg-green-800 px-4 py-2 text-sm font-semibold text-green-100 hover:bg-green-700 disabled:opacity-50 transition"
+              className="btn btn-primary"
             >
               Review {checked} ticked & add to pantry
             </button>
-            <button
-              onClick={() => run({ type: 'clearChecked' })}
-              disabled={!checked}
-              className="rounded-lg border border-gray-700 px-4 py-2 text-sm text-gray-400 hover:bg-gray-800 disabled:opacity-50 transition"
-            >
+            <button onClick={() => run({ type: 'clearChecked' })} disabled={!checked} className="btn btn-secondary">
               Clear ticked
             </button>
           </div>

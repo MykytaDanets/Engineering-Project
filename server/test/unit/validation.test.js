@@ -14,8 +14,15 @@ test('accepts a correct pantry item', () => {
 
 test('refuses wrong pantry items', () => {
   const wrong = [
-    { name: ' ' }, { name: 'x'.repeat(101) }, { quantity: -1 }, { quantity: 'abc' }, { quantity: null },
-    { unit: 'banana' }, { category: 'Toys' }, { expiryDate: 'tomorrow' }, { expiryDate: '99999-01-01' },
+    { name: ' ' },
+    { name: 'x'.repeat(101) },
+    { quantity: -1 },
+    { quantity: 'abc' },
+    { quantity: null },
+    { unit: 'banana' },
+    { category: 'Toys' },
+    { expiryDate: 'tomorrow' },
+    { expiryDate: '99999-01-01' },
   ];
   wrong.forEach((change) => assert.notEqual(validateItem({ ...milk, ...change }), null, JSON.stringify(change)));
   assert.notEqual(validateItem(null), null);
@@ -23,7 +30,9 @@ test('refuses wrong pantry items', () => {
 
 test('refuses emails that are not text', () => {
   assert.equal(isEmail('a@example.com'), true);
-  [{ $gt: '' }, ['a@example.com'], 'a@b', 'a b@example.com', 'a@example.com,b@example.com'].forEach((v) => assert.equal(isEmail(v), false));
+  [{ $gt: '' }, ['a@example.com'], 'a@b', 'a b@example.com', 'a@example.com,b@example.com'].forEach((v) =>
+    assert.equal(isEmail(v), false),
+  );
 });
 
 test('checks the password length in characters and bytes', () => {

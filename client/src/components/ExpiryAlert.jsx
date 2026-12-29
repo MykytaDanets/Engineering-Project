@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { removePantryItems } from '../api/pantry';
 import { pantryChanged } from '../queryClient';
 import { capitalize, daysUntil } from '../utils/format';
+import { errorText } from '../utils/errorText';
 
 const SOON_DAYS = 3;
 
@@ -36,30 +37,22 @@ export default function ExpiryAlert({ items, readOnly = false }) {
           </p>
           {readOnly ? null : confirming ? (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm text-gray-300">Remove {expired.length} item{expired.length === 1 ? '' : 's'} from your pantry?</span>
-              <button
-                onClick={() => remove.mutate()}
-                disabled={remove.isPending}
-                className="rounded-lg bg-red-800 px-3 py-1.5 text-xs font-semibold text-red-100 hover:bg-red-700 disabled:opacity-50 transition"
-              >
+              <span className="text-sm text-gray-300">
+                Remove {expired.length} item{expired.length === 1 ? '' : 's'} from your pantry?
+              </span>
+              <button onClick={() => remove.mutate()} disabled={remove.isPending} className="btn btn-danger btn-sm">
                 {remove.isPending ? 'Removing…' : 'Yes, remove'}
               </button>
-              <button
-                onClick={() => setConfirming(false)}
-                className="rounded-lg border border-gray-700 px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 transition"
-              >
+              <button onClick={() => setConfirming(false)} className="btn btn-secondary btn-sm">
                 Cancel
               </button>
             </div>
           ) : (
-            <button
-              onClick={() => setConfirming(true)}
-              className="w-fit rounded-lg border border-red-900 px-3 py-1.5 text-xs font-medium text-red-400 hover:bg-red-950 transition"
-            >
+            <button onClick={() => setConfirming(true)} className="btn btn-danger-outline btn-sm w-fit">
               Remove expired
             </button>
           )}
-          {remove.isError && <p className="text-xs text-red-400">{remove.error?.response?.data?.message || 'Could not remove items'}</p>}
+          {remove.isError && <p className="text-xs text-red-400">{errorText(remove.error, 'Could not remove items')}</p>}
         </div>
       )}
 
