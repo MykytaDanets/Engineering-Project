@@ -57,6 +57,23 @@ describe('checkout', () => {
   });
 });
 
+describe('customer portal', () => {
+  test('needs a billing account', async () => {
+    assert.equal((await (await newUser()).post('/billing/portal')).status, 400);
+    const { user } = await subscriber();
+    assert.equal((await user.post('/billing/portal')).body.url, 'https://portal.stripe.test');
+  });
+
+  test('can open the cancel page only once', async () => {
+    const { user, subscription } = await subscriber();
+    assert.equal((await user.post('/billing/portal', { flow: 'cancel' })).status, 200);
+    subscription.cancel_at_period_end = true;
+    await send('customer.subscription.updated', subscription);
+    assert.equal((await user.post('/billing/portal', { flow: 'cancel' })).status, 400);
+    assert.equal(await planOf(user), 'premium');
+  });
+});
+
 describe('webhook', () => {
   test('refuses a wrong signature', async () => {
     const res = await call('POST', '/billing/webhook', { body: '{}', headers: { 'stripe-signature': 'wrong' } });

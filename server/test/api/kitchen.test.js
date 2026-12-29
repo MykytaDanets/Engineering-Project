@@ -17,6 +17,15 @@ describe('pantry', () => {
     assert.deepEqual((await user.get('/pantry')).body, []);
   });
 
+  test('several items can be removed at once', async () => {
+    const user = await newUser();
+    const ids = [];
+    for (const name of ['Milk', 'Bread', 'Rice']) ids.push((await user.post('/pantry/items', food(name))).body._id);
+    assert.equal((await user.post('/pantry/items/remove', { ids: ids.slice(0, 2) })).body.removed, 2);
+    assert.deepEqual((await user.get('/pantry')).body.map((i) => i.name), ['Rice']);
+    assert.equal((await user.post('/pantry/items/remove', { ids: [] })).status, 400);
+  });
+
   test('refuses made-up units and other people’s items', async () => {
     const [user, other] = [await newUser(), await newUser()];
     assert.equal((await user.post('/pantry/items', food('Milk', { unit: 'banana' }))).status, 400);
@@ -60,6 +69,17 @@ describe('recipes', () => {
     assert.equal((await premium.get('/recipes')).body.sponsored, null);
   });
 
+  test('details have ingredients, partner shops and the sponsor', async () => {
+    spoonacular.recipes = [rawRecipe(104, [['milk', 250, 'ml']], { summary: '<b>Good</b> soup' })];
+    const user = await newUser();
+    const { body } = await user.get('/recipes/104/info');
+    assert.deepEqual([body.title, body.summary, body.ingredients, body.sponsor], ['Recipe 104', 'Good soup', ['milk'], null]);
+    assert.equal(body.partners[0].id, 'amazon');
+    assert.equal((await user.get('/recipes/9000000001/info')).body.sponsor, 'Demo Pasta');
+    assert.equal((await user.get('/recipes/105/info')).status, 404);
+    assert.equal((await user.get('/recipes/abc/info')).status, 400);
+  });
+
   test('cooking subtracts from the pantry', async () => {
     spoonacular.recipes = [rawRecipe(102, [['milk', 250, 'ml']])];
     const user = await newUser();
@@ -74,6 +94,18 @@ describe('planner and shopping list', () => {
   test('are part of Premium', async () => {
     const free = await newUser();
     for (const url of ['/planner', '/shopping']) assert.equal((await free.get(url)).body.code, 'PREMIUM_REQUIRED');
+  });
+
+  test('diet preferences are saved and checked', async () => {
+    const user = await newUser({ premium: true });
+    const wanted = { diet: 'vegan', intolerances: ['soy'], servings: 3 };
+    assert.equal((await user.put('/planner/preferences', wanted)).status, 200);
+    const { body } = await user.get('/planner/preferences');
+    assert.deepEqual(body.preferences, wanted);
+    assert.ok(body.diets.includes('vegan') && body.intolerances.includes('soy'));
+    for (const wrong of [{ diet: 'pizza' }, { intolerances: ['rain'] }, { servings: 0 }]) {
+      assert.equal((await user.put('/planner/preferences', { ...wanted, ...wrong })).status, 400);
+    }
   });
 
   test('auto-fill, then a list without what the pantry has', async () => {
@@ -94,6 +126,8 @@ describe('planner and shopping list', () => {
     const moved = await user.patch(url, { week: WEEK, day: 3, servings: 4 });
     assert.deepEqual([moved.body.entries[0].day, moved.body.entries[0].servings], [3, 4]);
     assert.equal((await user.patch(url, { week: WEEK, day: 9 })).status, 400);
+    assert.equal((await user.get(`/planner?week=${WEEK}`)).body.entries[0].title, 'Soup');
+    assert.deepEqual((await user.get('/planner?week=2027-01-04')).body.entries, []);
     assert.deepEqual((await user.delete(`${url}?week=${WEEK}`)).body.entries, []);
   });
 

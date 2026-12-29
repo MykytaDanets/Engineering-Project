@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const limits = require('./limits');
 const { ApiError } = require('../utils/apiError');
 const { isCurrentToken } = require('../utils/session');
 
@@ -13,11 +14,13 @@ function readToken(req) {
   }
 }
 
-module.exports = async function authMiddleware(req, _res, next) {
+async function authenticate(req, _res, next) {
   const decoded = readToken(req);
   const user = await User.findById(decoded.userId);
   if (!isCurrentToken(user, decoded)) throw new ApiError(401, 'You have been signed out');
   req.userId = decoded.userId;
   req.account = user;
   next();
-};
+}
+
+module.exports = [authenticate, limits.signedIn];

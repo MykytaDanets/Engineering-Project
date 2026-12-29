@@ -48,6 +48,35 @@ describe('email confirmation', () => {
   });
 });
 
+describe('sending the confirmation again', () => {
+  test('at most once a minute, and only while it is needed', async () => {
+    const user = await newUser({ verified: false });
+    await mailTo(user.email, 'Confirm');
+    assert.equal((await user.post('/auth/resend-verification')).status, 429);
+    await user.setTokenAge('verifyToken', 61);
+    mails.length = 0;
+    assert.equal((await user.post('/auth/resend-verification')).body.sent, true);
+    await mailTo(user.email, 'Confirm');
+    assert.equal((await (await newUser()).post('/auth/resend-verification')).body.verified, true);
+  });
+});
+
+describe('own account', () => {
+  test('reading it never returns the password or link tokens', async () => {
+    const user = await newUser();
+    const { body } = await user.get('/auth/me');
+    assert.equal(body.user.email, user.email);
+    assert.deepEqual(['password', 'verifyToken', 'resetToken'].filter((key) => key in body.user), []);
+  });
+
+  test('only the reminder setting can be changed', async () => {
+    const user = await newUser();
+    assert.equal((await user.patch('/auth/me', { emailReminders: false, subscriptionStatus: 'active' })).body.user.emailReminders, false);
+    assert.equal((await user.load()).subscriptionStatus, 'none');
+    assert.equal((await user.patch('/auth/me', { subscriptionStatus: 'active' })).status, 400);
+  });
+});
+
 describe('passwords', () => {
   const forgot = (email) => call('POST', '/auth/forgot-password', { body: { email } });
   const reset = (token, password) => call('POST', '/auth/reset-password', { body: { token, password } });

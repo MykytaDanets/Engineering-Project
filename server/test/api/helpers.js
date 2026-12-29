@@ -125,11 +125,13 @@ let userNo = 0;
 async function newUser({ premium = false, verified = true, ...fields } = {}) {
   const email = `user${++userNo}@example.com`;
   const { body } = await call('POST', '/auth/register', { body: { name: `User ${userNo}`, email, password: PASSWORD } });
+  await mailTo(email, 'Confirm');//sent in the background, must not turn up later in a test
   await User.updateOne({ _id: body.user.id }, { $set: { emailVerified: verified, ...(premium && { subscriptionStatus: 'active' }), ...fields } });
   const as = (method) => (url, data) => call(method, url, { token: body.token, body: data });
   return {
     id: body.user.id, email, token: body.token,
     get: as('GET'), post: as('POST'), put: as('PUT'), patch: as('PATCH'), delete: as('DELETE'),
+    setTokenAge: (field, seconds) => User.updateOne({ _id: body.user.id }, { $set: { [`${field}.sentAt`]: new Date(Date.now() - seconds * 1000) } }),
     load: () => User.findById(body.user.id).select('+resetToken +verifyToken'),
   };
 }

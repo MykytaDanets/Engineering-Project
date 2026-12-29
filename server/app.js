@@ -28,16 +28,20 @@ app.use((req, _res, next) => {
   next();
 });
 
-app.use('/api/auth', authRoutes);
-app.use('/api/pantry', pantryRoutes);
-app.use('/api/recipes', recipesRoutes);
-app.use('/api/billing', billingRoutes);
-app.use('/api/receipts', receiptsRoutes);
-app.use('/api/planner', plannerRoutes);
-app.use('/api/shopping', shoppingRoutes);
-app.use('/api/household', householdRoutes);
-app.use('/api/jobs', jobsRoutes);
-app.use('/api/promo', promoRoutes);
+//the access test goes through this list, so add new routers here
+app.routers = {
+  '/api/auth': authRoutes,
+  '/api/pantry': pantryRoutes,
+  '/api/recipes': recipesRoutes,
+  '/api/billing': billingRoutes,
+  '/api/receipts': receiptsRoutes,
+  '/api/planner': plannerRoutes,
+  '/api/shopping': shoppingRoutes,
+  '/api/household': householdRoutes,
+  '/api/jobs': jobsRoutes,
+  '/api/promo': promoRoutes,
+};
+Object.entries(app.routers).forEach(([path, router]) => app.use(path, router));
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 

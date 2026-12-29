@@ -34,5 +34,6 @@ module.exports = {
   emailLink: limiter({ minutes: 15, limit: 30, key: byIp, failedOnly: true, message: TRY_LATER }),
   passwordCheck: limiter({ minutes: 15, limit: 10, key: byUser, failedOnly: true, message: TRY_LATER }),
   scan: limiter({ minutes: 60, limit: 30, key: byUser, message: 'That is a lot of receipts. Try again in an hour.' }),
+  signedIn: limiter({ minutes: 1, limit: 300, key: byUser, message: 'Too many requests. Wait a minute.' }),
   promoClick: limiter({ minutes: 1, limit: 30, key: byIp, message: 'Too many clicks. Try again in a minute.' }),
 };

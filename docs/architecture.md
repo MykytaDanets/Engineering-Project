@@ -191,6 +191,8 @@ stateDiagram-v2
 |---|---|
 | Stolen database | bcrypt for passwords, SHA-256 for the tokens in email links |
 | Guessed password | Limit per account, whatever the IP address |
+| New endpoint without a sign-in check | A test goes through all endpoints and fails if one is open |
+| Flood of requests | 300 a minute per user, lower limits for sign-in, emails and scans |
 | Stolen session | Changing the password makes all older tokens invalid |
 | Finding out who has an account | "Forgot password" always gives the same answer |
 | Wrong or harmful input | Types, lengths and allowed values are checked on the server |
