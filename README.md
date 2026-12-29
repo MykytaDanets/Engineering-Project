@@ -2,7 +2,7 @@
 
 My engineering project: a web app that keeps track of what is in your kitchen and builds everything else on top of it. It suggests recipes for the food you already have, plans the week, writes the shopping list and warns you before food expires.
 
-**Live demo:** https://engineering-project-sigma.vercel.app (the first request can take about a minute, the free server has to wake up)
+**Live demo:** https://engineering-project-sigma.vercel.app
 
 | Pantry | Recipes |
 |---|---|
@@ -119,6 +119,7 @@ They need no database or API keys. `npm run lint` and `npm run format` work in b
 - **Render:** root directory `server`, start command `npm start`, the variables above with `CLIENT_URL` set to the frontend address
 - **Stripe:** a webhook for the events above to `https://<backend>/api/billing/webhook`
 - **GitHub Actions:** secrets `API_URL` (backend address) and `JOB_SECRET` (same value as on Render). [The workflow](.github/workflows/expiry-reminders.yml) sends the expiry reminders every day at 06:00 UTC
+- **UptimeRobot:** opens `https://<backend>/api/health` every 5 minutes, otherwise the free Render server falls asleep and the next visit takes about a minute
 
 ---
 

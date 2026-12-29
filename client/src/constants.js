@@ -11,4 +11,6 @@ export const CATEGORIES = [
 
 export const UNITS = ['pcs', 'g', 'kg', 'ml', 'L', 'tbsp', 'tsp', 'cup'];
 
+export const LOCALE = 'en-GB'; //the whole app is in English, whatever the browser's language
+
 export const ONE_HOUR = 3600000;

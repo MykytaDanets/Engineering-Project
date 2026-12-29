@@ -153,6 +153,20 @@ describe('planner and shopping list', () => {
     );
   });
 
+  test('ingredients without a known aisle are under Other', async () => {
+    spoonacular.recipes = [
+      rawRecipe(106, [
+        ['skewers', 4, '', '?'],
+        ['beef', 200, 'g', 'Meat;Frozen'],
+        ['twine', 1, '', null],
+      ]),
+    ];
+    const user = await newUser({ premium: true });
+    await user.post('/planner/entries', { week: WEEK, day: 1, recipeId: 106, title: 'Kebab' });
+    const { body } = await user.post('/shopping/generate', { week: WEEK });
+    assert.deepEqual(body.items.map((i) => `${i.name}: ${i.aisle}`).sort(), ['beef: Meat', 'skewers: Other', 'twine: Other']);
+  });
+
   test('moving, changing and removing a meal', async () => {
     const user = await newUser({ premium: true });
     const { body: plan } = await user.post('/planner/entries', { week: WEEK, day: 1, recipeId: 5, title: 'Soup' });

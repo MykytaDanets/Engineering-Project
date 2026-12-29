@@ -1,3 +1,5 @@
+import { LOCALE } from '../constants';
+
 const pad = (n) => String(n).padStart(2, '0');
 
 const toIso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -21,4 +23,4 @@ export function addDays(iso, days) {
 
 export const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-export const shortDate = (iso) => fromIso(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+export const shortDate = (iso) => fromIso(iso).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });

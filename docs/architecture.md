@@ -10,6 +10,7 @@ flowchart TD
   idb[(IndexedDB<br/>offline copy)] <--> ui[React app<br/>in the browser, from Vercel]
   ui <-->|REST + JWT,<br/>Socket.IO for live updates| api[Express API + Socket.IO<br/>on Render]
   gha[GitHub Actions] -->|starts the daily job| api
+  uptime[UptimeRobot] -->|keeps it awake| api
   api <--> db[(MongoDB Atlas)]
   api <--> stripe[Stripe<br/>payments]
   api --> resend[Resend<br/>emails]
@@ -19,7 +20,8 @@ flowchart TD
 
 - **Client:** React and Vite on Vercel. Installable, a service worker keeps the app files so it opens without a connection.
 - **Server:** one Node.js process on Render for the REST API and Socket.IO.
-- **GitHub Actions** starts the daily reminder job, because the free Render server sleeps and can't run its own schedule.
+- **GitHub Actions** starts the daily reminder job, so it also runs when the server has just restarted, and every run has a log.
+- **UptimeRobot** opens `/api/health` every 5 minutes. Without visitors the free Render server would fall asleep.
 
 ## 2. Server layers
 
@@ -214,6 +216,6 @@ Registration does tell when an email is already used. It is a trade-off for a cl
 
 ## 10. Known limits
 
-- After some time without visitors the first request can take about a minute, because the free server sleeps.
+- After a deploy or a restart by Render, the app is not available for about a minute.
 - Two servers would need shared limits, a shared cache and a Socket.IO adapter.
 - Routes and rules have automated tests, the pages were tested by hand and with temporary browser scripts.

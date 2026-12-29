@@ -174,7 +174,13 @@ const rawRecipe = (id, ingredients, extra = {}) => ({
   readyInMinutes: 20,
   summary: '',
   instructions: 'Cook.',
-  extendedIngredients: ingredients.map(([name, amount, unit]) => ({ name, amount, unit, aisle: 'Produce', original: name })),
+  extendedIngredients: ingredients.map(([name, amount, unit, aisle = 'Produce']) => ({
+    name,
+    amount,
+    unit,
+    aisle,
+    original: name,
+  })),
   ...extra,
 });
 

@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import NavBar from '../components/NavBar';
 import { usePlan, useCheckout, usePortal, useCancelSubscription } from '../hooks/usePlan';
+import { LOCALE } from '../constants';
 import { errorText } from '../utils/errorText';
 
 const FEATURES = [
@@ -15,7 +16,7 @@ const FEATURES = [
   ['Advertising', 'With ads', 'No ads'],
 ];
 
-const formatDate = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+const formatDate = (d) => new Date(d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 
 export default function Pricing() {
   const [params] = useSearchParams();

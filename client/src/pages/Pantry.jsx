@@ -11,6 +11,7 @@ import { useOnline } from '../hooks/useOnline';
 import { getPantryItems, addPantryItem, updatePantryItem, deletePantryItem } from '../api/pantry';
 import { cachedFetch } from '../offline/cache';
 import { db } from '../offline/db';
+import { LOCALE } from '../constants';
 import { pantryChanged } from '../queryClient';
 import { formatQuantity, capitalize, daysUntil } from '../utils/format';
 import { errorText } from '../utils/errorText';
@@ -45,7 +46,7 @@ function ExpiryBadge({ date }) {
         : days <= 3
           ? [`${days}d left`, 'bg-yellow-900/50 text-yellow-600']
           : [
-              new Date(date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }),
+              new Date(date).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', timeZone: 'UTC' }),
               'bg-gray-800 text-gray-500',
             ];
   return <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${color}`}>{text}</span>;

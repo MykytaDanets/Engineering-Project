@@ -32,6 +32,12 @@ async function get(path, params) {
 
 const stripHtml = (s) => s?.replace(/<[^>]*>/g, '') ?? '';
 
+//Spoonacular lists several aisles as "A;B" and unknown ones as "?"
+function aisleOf(text) {
+  const [first] = (text ?? '').split(';');
+  return /[a-z]/i.test(first) ? first : 'Other';
+}
+
 function mapRecipe(raw) {
   return {
     id: raw.id,
@@ -46,7 +52,7 @@ function mapRecipe(raw) {
       name: (i.name || i.originalName || '').toLowerCase(),
       amount: i.measures?.metric?.amount ?? i.amount ?? 0,
       unit: i.measures?.metric?.unitShort ?? i.unit ?? '',
-      aisle: (i.aisle || 'Other').split(';')[0],
+      aisle: aisleOf(i.aisle),
       original: i.original,
     })),
   };

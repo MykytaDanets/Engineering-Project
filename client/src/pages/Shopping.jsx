@@ -10,11 +10,11 @@ import { MANUAL_AISLE, objectId, refreshFromPlan } from '../offline/shopping';
 import { isUnreachable } from '../api/connection';
 import { mondayOf, shortDate } from '../utils/week';
 import { formatQuantity, capitalize } from '../utils/format';
-import { UNITS } from '../constants';
+import { LOCALE, UNITS } from '../constants';
 import { errorText } from '../utils/errorText';
 
 const MAX_ITEMS = 300;
-const timeOf = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const timeOf = (ms) => new Date(ms).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function SyncStatus({ online, pending, syncing, syncError, syncedAt, onRetry }) {
